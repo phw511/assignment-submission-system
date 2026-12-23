@@ -14,7 +14,7 @@ export interface FormErrorInfo {
   hint: string;
 }
 
-export type FormContext = 'createAssignment' | 'submitAssignment';
+export type FormContext = 'createAssignment' | 'submitAssignment' | 'deleteAssignment';
 
 export function mapFormError(err: unknown, context: FormContext): FormErrorInfo {
   const httpErr = err instanceof HttpErrorResponse ? err : null;
@@ -40,7 +40,18 @@ export function mapFormError(err: unknown, context: FormContext): FormErrorInfo 
       message,
       hint: context === 'createAssignment'
         ? '作业状态与当前请求冲突，请修改后重新发布'
-        : '该作业可能已提交或已截止，请返回详情页查看提交状态',
+        : context === 'deleteAssignment'
+          ? '作业状态已变化，请返回列表刷新后重试'
+          : '该作业可能已提交或已截止，请返回详情页查看提交状态',
+    };
+  }
+
+  if (status === 403 || status === 404) {
+    return {
+      status,
+      code: body.error ?? (status === 403 ? 'FORBIDDEN' : 'NOT_FOUND'),
+      message,
+      hint: '只有作业创建者可以删除该作业；若已被删除，请返回列表刷新',
     };
   }
 

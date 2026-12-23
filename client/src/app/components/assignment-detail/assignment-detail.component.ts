@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AssignmentService } from '../../services/assignment.service';
 import { SubmissionService } from '../../services/submission.service';
 import { AuthService } from '../../services/auth.service';
@@ -29,10 +29,23 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
       <article class="card" style="margin-bottom: var(--space-lg);" aria-labelledby="assignment-detail-title">
         <div class="detail-header">
           <h1 id="assignment-detail-title" class="detail-title">{{ assignment()?.title }}</h1>
-          <span class="badge" [class]="getBadgeClass(assignment()?.status ?? '')">
-            <span class="badge-dot" aria-hidden="true"></span>
-            {{ getStatusText(assignment()?.status ?? '') }}
-          </span>
+          <div class="detail-actions">
+            <span class="badge" [class]="getBadgeClass(assignment()?.status ?? '')">
+              <span class="badge-dot" aria-hidden="true"></span>
+              {{ getStatusText(assignment()?.status ?? '') }}
+            </span>
+            @if (canDelete()) {
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="openDeleteConfirm()"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="showDeleteConfirm()"
+              >
+                删除作业
+              </button>
+            }
+          </div>
         </div>
         <div class="card-meta" style="margin-bottom: var(--space-lg);">
           <span class="card-meta-item">
@@ -166,11 +179,47 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
           }
         </section>
       }
+
+      @if (showDeleteConfirm()) {
+        <div class="modal-backdrop" (click)="cancelDelete()" (keydown.escape)="cancelDelete()"
+             (keydown.tab)="trapFocus($event)">
+          <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title"
+               aria-describedby="delete-dialog-desc" (click)="$event.stopPropagation()">
+            <h2 class="modal-title" id="delete-dialog-title">确认删除作业？</h2>
+            <p class="modal-desc" id="delete-dialog-desc">
+              即将删除「{{ assignment()?.title }}」。
+            </p>
+            <div class="modal-warning" role="alert">
+              <span aria-hidden="true">&#9888;</span>
+              此操作不可恢复，且会同时删除该作业下的所有学生提交与评分。
+            </div>
+            @if (deleteError(); as err) {
+              <div class="error-box" role="alert" aria-live="assertive" [attr.data-error-status]="err.status">
+                <span class="error-box-icon" aria-hidden="true">&#9888;</span>
+                <div>
+                  <div class="font-bold">{{ err.message }}</div>
+                  <div class="text-sm mt-sm">{{ err.hint }}</div>
+                </div>
+              </div>
+            }
+            <div class="modal-actions">
+              <button type="button" class="btn btn-ghost" (click)="cancelDelete()" [disabled]="deleting()">
+                取消
+              </button>
+              <button id="confirm-delete-btn" type="button" class="btn btn-danger"
+                      (click)="confirmDelete()" [disabled]="deleting()">
+                {{ deleting() ? '删除中...' : '确认删除' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     }
   `,
 })
 export class AssignmentDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private assignmentService = inject(AssignmentService);
   private submissionService = inject(SubmissionService);
   auth = inject(AuthService);
@@ -182,6 +231,9 @@ export class AssignmentDetailComponent implements OnInit {
   error = signal<string | null>(null);
   content = signal('');
   submitError = signal<FormErrorInfo | null>(null);
+  showDeleteConfirm = signal(false);
+  deleting = signal(false);
+  deleteError = signal<FormErrorInfo | null>(null);
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -234,6 +286,63 @@ export class AssignmentDetailComponent implements OnInit {
           this.submitError.set(mapFormError(err, 'submitAssignment'));
         },
       });
+  }
+
+  /** 仅教师且为作业创建者可见删除入口（与后端权限规则一致） */
+  canDelete(): boolean {
+    const assignment = this.assignment();
+    return this.auth.isTeacher() && !!assignment &&
+      assignment.teacher_id === this.auth.currentUser()?.id;
+  }
+
+  openDeleteConfirm(): void {
+    if (!this.canDelete()) return;
+    this.deleteError.set(null);
+    this.showDeleteConfirm.set(true);
+    setTimeout(() => document.getElementById('confirm-delete-btn')?.focus(), 0);
+  }
+
+  cancelDelete(): void {
+    if (this.deleting()) return;
+    this.showDeleteConfirm.set(false);
+    this.deleteError.set(null);
+  }
+
+  confirmDelete(): void {
+    const id = this.assignment()?.id;
+    if (!id || this.deleting()) return;
+    this.deleting.set(true);
+    this.deleteError.set(null);
+
+    this.assignmentService.delete(id).subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.showDeleteConfirm.set(false);
+        this.router.navigate(['/assignments']);
+      },
+      error: (err) => {
+        this.deleting.set(false);
+        this.deleteError.set(mapFormError(err, 'deleteAssignment'));
+      },
+    });
+  }
+
+  /** 对话框内 Tab 焦点循环，避免焦点落到背景页面 */
+  trapFocus(event: Event): void {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.modal-dialog button:not([disabled])'),
+    );
+    if (buttons.length === 0) return;
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const shiftKey = (event as KeyboardEvent).shiftKey;
+    if (shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   formatDate(iso: string): string {
