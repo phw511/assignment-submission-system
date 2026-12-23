@@ -38,7 +38,11 @@ import type { Assignment } from '../../models';
 
     @if (service.state() === 'success') {
       <p class="result-count" role="status" aria-live="polite">
-        共 {{ filteredAssignments().length }} 项结果
+        @if (keyword().trim()) {
+          筛选出 {{ filteredAssignments().length }} / {{ service.assignments().length }} 项结果
+        } @else {
+          共 {{ service.assignments().length }} 项作业
+        }
       </p>
     }
 
