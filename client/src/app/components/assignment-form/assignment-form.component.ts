@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AssignmentService } from '../../services/assignment.service';
+import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
 
 @Component({
   selector: 'app-assignment-form',
@@ -17,10 +18,13 @@ import { AssignmentService } from '../../services/assignment.service';
     </div>
 
     <div class="card" style="max-width: 640px;">
-      @if (error()) {
-        <div class="error-box" role="alert" aria-live="assertive">
+      @if (error(); as err) {
+        <div class="error-box" role="alert" aria-live="assertive" id="form-error" [attr.data-error-status]="err.status">
           <span class="error-box-icon" aria-hidden="true">&#9888;</span>
-          <span>{{ error() }}</span>
+          <div>
+            <div class="font-bold">{{ err.message }}</div>
+            <div class="text-sm mt-sm">{{ err.hint }}</div>
+          </div>
         </div>
       }
 
@@ -37,6 +41,8 @@ import { AssignmentService } from '../../services/assignment.service';
             [(ngModel)]="title"
             placeholder="请输入作业标题（1-100字）"
             maxlength="100"
+            [attr.aria-invalid]="error()?.status === 400"
+            [attr.aria-describedby]="error() ? 'form-error' : null"
             required
           />
         </div>
@@ -53,6 +59,8 @@ import { AssignmentService } from '../../services/assignment.service';
             [(ngModel)]="description"
             placeholder="请输入作业要求描述..."
             maxlength="2000"
+            [attr.aria-invalid]="error()?.status === 400"
+            [attr.aria-describedby]="error() ? 'form-error' : null"
             required
           ></textarea>
         </div>
@@ -67,6 +75,8 @@ import { AssignmentService } from '../../services/assignment.service';
             name="deadline"
             class="form-control"
             [(ngModel)]="deadline"
+            [attr.aria-invalid]="error()?.status === 400"
+            [attr.aria-describedby]="error() ? 'form-error' : null"
             required
           />
         </div>
@@ -96,12 +106,16 @@ export class AssignmentFormComponent {
   description = signal('');
   deadline = signal('');
   submitting = signal(false);
-  error = signal<string | null>(null);
+  error = signal<FormErrorInfo | null>(null);
 
+  /** 前端基础校验（后端 Schema + 业务校验仍会再次检查） */
   canSubmit(): boolean {
+    const deadline = new Date(this.deadline());
     return this.title().trim().length > 0 &&
            this.description().trim().length > 0 &&
            this.deadline().length > 0 &&
+           !Number.isNaN(deadline.getTime()) &&
+           deadline.getTime() > Date.now() &&
            !this.submitting();
   }
 
@@ -121,11 +135,14 @@ export class AssignmentFormComponent {
       .subscribe({
         next: () => {
           this.submitting.set(false);
+          this.assignmentService.loading.set(false);
           this.router.navigate(['/assignments']);
         },
         error: (err) => {
-          this.error.set(err.error?.message ?? '发布失败');
+          // 201 走 next；400 校验失败 / 409 状态冲突分别提示
+          this.error.set(mapFormError(err, 'createAssignment'));
           this.submitting.set(false);
+          this.assignmentService.loading.set(false);
         },
       });
   }

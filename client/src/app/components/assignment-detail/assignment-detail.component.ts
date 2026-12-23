@@ -5,6 +5,7 @@ import { SubmissionService } from '../../services/submission.service';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import type { Assignment, Submission } from '../../models';
+import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
 
 @Component({
   selector: 'app-assignment-detail',
@@ -52,10 +53,13 @@ import type { Assignment, Submission } from '../../models';
             <span aria-hidden="true">&#9999;</span> 我的提交
           </h2>
 
-          @if (submitError()) {
-            <div class="error-box" role="alert" aria-live="assertive">
+          @if (submitError(); as err) {
+            <div class="error-box" role="alert" aria-live="assertive" [attr.data-error-status]="err.status">
               <span class="error-box-icon" aria-hidden="true">&#9888;</span>
-              <span>{{ submitError() }}</span>
+              <div>
+                <div class="font-bold">{{ err.message }}</div>
+                <div class="text-sm mt-sm">{{ err.hint }}</div>
+              </div>
             </div>
           }
 
@@ -177,7 +181,7 @@ export class AssignmentDetailComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   content = signal('');
-  submitError = signal<string | null>(null);
+  submitError = signal<FormErrorInfo | null>(null);
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -226,7 +230,8 @@ export class AssignmentDetailComponent implements OnInit {
           this.content.set('');
         },
         error: (err) => {
-          this.submitError.set(err.error?.message ?? '提交失败');
+          // 400 内容校验失败 / 409 重复提交或已截止，分别给出可操作提示
+          this.submitError.set(mapFormError(err, 'submitAssignment'));
         },
       });
   }
