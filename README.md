@@ -50,6 +50,7 @@ assignment-submission-system/
 │   │       │   ├── navbar/              # 顶部导航栏
 │   │       │   ├── login/               # 登录页
 │   │       │   ├── assignment-list/     # 作业列表（signal + computed 过滤）
+│   │       │   ├── assignment-card/     # 作业卡片（signal input）
 │   │       │   ├── assignment-detail/   # 作业详情 + 学生提交 + 教师查看
 │   │       │   ├── assignment-form/     # 发布作业表单（教师）
 │   │       │   └── submission-list/     # 提交列表 + 评分（教师）
@@ -59,6 +60,8 @@ assignment-submission-system/
 │   │       │   └── submission.service.ts
 │   │       ├── models/
 │   │       │   └── index.ts              # 前端模型（与 shared/types.ts 对齐）
+│   │       ├── utils/
+│   │       │   └── form-error.util.ts    # 表单 400/409 错误映射
 │   │       ├── guards/
 │   │       │   ├── auth.guard.ts         # 登录守卫
 │   │       │   └── teacher.guard.ts      # 教师角色守卫
@@ -131,10 +134,10 @@ npm run dev:client   # 前端 http://localhost:4200
 | 第二章 | 响应式页面 + 可访问性 | ✅ 三视口响应式 + WCAG 2.2 基线与证据，见 `docs/accessibility-review.md` |
 | 实践 3 | 关键词过滤（signal + computed）+ 结果计数 + 无结果提示 | ✅ assignment-list 组件，流程说明见 `docs/practice-03-filter.md` |
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty |
-| 实践 5 | Component + Signal 拆分 | ✅ 6 个独立组件 |
-| 实践 6 | Router + Service + Form | ✅ 路由 + 3 个 Service + 表单 |
-| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 9 个接口 + 5 份 Schema + 测试 |
-| 实践 8 | Repository 模式 + 前后端集成 | ✅ 三层架构（内存仓储，可替换 SQLite） |
+| 实践 5 | Component + Signal 拆分 | ✅ 7 个独立组件（含 AssignmentCard），说明见 `docs/practice-05-06-form.md` |
+| 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 3 个 Service + 表单分状态错误处理，证据见 `docs/practice-05-06-form.md` |
+| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 9 个接口 + 6 份 Schema + 5 个 inject 用例 |
+| 实践 8 | Repository 模式 + 前后端集成 | ✅ 三层架构（JSON 文件持久化，待替换课程统一 Repository） |
 
 ## 架构说明
 
@@ -179,6 +182,10 @@ node client/scripts/visual-evidence.mjs
 # 实践 3 过滤器 Event -> State -> Render 证据生成
 node client/scripts/filter-evidence.mjs
 # 产物见 docs/evidence/filter-walkthrough.json，说明见 docs/practice-03-filter.md
+
+# 实践 6 表单 400/409 错误处理证据生成
+node client/scripts/form-error-evidence.mjs
+# 产物见 docs/evidence/form-error-*.png，说明见 docs/practice-05-06-form.md
 ```
 
 ## 开发纪律
