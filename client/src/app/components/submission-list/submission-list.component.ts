@@ -23,7 +23,7 @@ import type { Submission } from '../../models';
 
     <div class="page-header">
       <div>
-        <h2 class="page-title">提交列表</h2>
+        <h1 class="page-title">提交列表</h1>
         <p class="page-subtitle">作业 #{{ assignmentId() }} · 共 {{ submissions().length }} 条提交</p>
       </div>
     </div>
@@ -31,31 +31,31 @@ import type { Submission } from '../../models';
     <!-- 四种请求状态的界面表达 -->
     @switch (state()) {
       @case ('loading') {
-        <div class="state-box loading">
-          <span class="state-icon">&#9696;</span>
+        <div class="state-box loading" role="status" aria-live="polite">
+          <span class="state-icon" aria-hidden="true">&#9696;</span>
           <div class="state-title">加载中</div>
           <div class="state-desc">正在获取提交列表...</div>
         </div>
       }
       @case ('error') {
-        <div class="state-box">
-          <span class="state-icon" style="color: var(--color-error);">&#9888;</span>
+        <div class="state-box" role="alert">
+          <span class="state-icon" style="color: var(--color-error);" aria-hidden="true">&#9888;</span>
           <div class="state-title">{{ error() }}</div>
-          <button class="btn btn-primary btn-sm" style="margin-top: var(--space-md);" (click)="load()">
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top: var(--space-md);" (click)="load()">
             重试
           </button>
         </div>
       }
       @case ('success') {
         @if (submissions().length === 0) {
-          <div class="state-box">
-            <span class="state-icon">&#128203;</span>
+          <div class="state-box" role="status" aria-live="polite">
+            <span class="state-icon" aria-hidden="true">&#128203;</span>
             <div class="state-title">暂无学生提交</div>
             <div class="state-desc">等待学生提交作业</div>
           </div>
         } @else {
           @for (sub of submissions(); track sub.id) {
-            <div class="card">
+            <article class="card" [attr.aria-label]="'学生 #' + sub.student_id + ' 的提交'">
               <div class="submission-header">
                 <div style="display: flex; align-items: center; gap: var(--space-sm);">
                   <span class="navbar-avatar" style="background: var(--color-primary-light); color: var(--color-primary);">
@@ -89,8 +89,8 @@ import type { Submission } from '../../models';
                 @if (gradingId() === sub.id) {
                   <div style="border-top: 1px solid var(--color-border-light); padding-top: var(--space-md); margin-top: var(--space-sm);">
                     @if (gradeError()) {
-                      <div class="error-box">
-                        <span class="error-box-icon">&#9888;</span>
+                      <div class="error-box" role="alert" aria-live="assertive">
+                        <span class="error-box-icon" aria-hidden="true">&#9888;</span>
                         <span>{{ gradeError() }}</span>
                       </div>
                     }
@@ -117,20 +117,21 @@ import type { Submission } from '../../models';
                         placeholder="输入评语..."
                       ></textarea>
                     </div>
-                    <div style="display: flex; gap: var(--space-sm);">
-                      <button class="btn btn-primary btn-sm" (click)="confirmGrade(sub.id)" [disabled]="gradeInput() === null">
+                    <div class="form-actions" role="group" aria-label="评分操作">
+                      <button type="button" class="btn btn-primary btn-sm" (click)="confirmGrade(sub.id)" [disabled]="gradeInput() === null">
                         确认评分
                       </button>
-                      <button class="btn btn-ghost btn-sm" (click)="cancelGrade()">取消</button>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="cancelGrade()">取消</button>
                     </div>
                   </div>
                 } @else {
-                  <button class="btn btn-primary btn-sm" (click)="startGrade(sub.id)">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="startGrade(sub.id)"
+                    [attr.aria-label]="'为学生 #' + sub.student_id + ' 评分'">
                     评分
                   </button>
                 }
               }
-            </div>
+            </article>
           }
         }
       }

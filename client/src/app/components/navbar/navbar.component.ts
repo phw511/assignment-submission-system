@@ -7,18 +7,18 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <nav class="navbar">
+    <nav class="navbar" aria-label="主导航">
       <div class="navbar-inner">
-        <a routerLink="/assignments" class="navbar-brand">
-          <span class="navbar-brand-icon">&#128218;</span>
+        <a routerLink="/assignments" class="navbar-brand" aria-label="作业提交系统首页">
+          <span class="navbar-brand-icon" aria-hidden="true">&#128218;</span>
           作业提交系统
         </a>
 
         @if (auth.isLoggedIn()) {
           <div class="navbar-right">
             <span class="navbar-user">
-              <span class="navbar-avatar">{{ initial() }}</span>
-              {{ auth.currentUser()?.name }}
+              <span class="navbar-avatar" aria-hidden="true">{{ initial() }}</span>
+              <span>当前用户：{{ auth.currentUser()?.name }}</span>
               <span class="navbar-role">
                 {{ auth.currentUser()?.role === 'teacher' ? '教师' : '学生' }}
               </span>
@@ -26,7 +26,9 @@ import { AuthService } from '../../services/auth.service';
             @if (auth.isTeacher()) {
               <a routerLink="/assignments/new" class="navbar-link">+ 发布作业</a>
             }
-            <button class="btn-logout" (click)="logout()">退出</button>
+            <button type="button" class="btn-logout" (click)="logout()" aria-label="退出登录">
+              退出
+            </button>
           </div>
         } @else {
           <a routerLink="/login" class="navbar-link">登录</a>

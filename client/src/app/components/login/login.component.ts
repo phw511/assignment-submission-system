@@ -7,63 +7,71 @@ import { AuthService } from '../../services/auth.service';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div style="max-width: 380px; margin: var(--space-2xl) auto;">
+    <section class="login-page" aria-labelledby="login-title"
+      style="max-width: 380px; margin: var(--space-2xl) auto;">
       <div class="card" style="padding: var(--space-xl); box-shadow: var(--shadow-lg);">
 
         <div class="text-center mb-0" style="margin-bottom: var(--space-xl);">
-          <div style="font-size: 2.5rem; margin-bottom: var(--space-sm);">&#128218;</div>
-          <h2 style="font-size: 1.4rem; font-weight: 700;">作业提交系统</h2>
+          <div style="font-size: 2.5rem; margin-bottom: var(--space-sm);" aria-hidden="true">&#128218;</div>
+          <h1 id="login-title" style="font-size: 1.4rem; font-weight: 700;">作业提交系统</h1>
           <p class="text-muted text-sm" style="margin-top: var(--space-xs);">请登录以继续</p>
         </div>
 
         @if (auth.error()) {
-          <div class="error-box">
-            <span class="error-box-icon">&#9888;</span>
+          <div class="error-box" role="alert" aria-live="assertive">
+            <span class="error-box-icon" aria-hidden="true">&#9888;</span>
             <span>{{ auth.error() }}</span>
           </div>
         }
 
-        <div class="form-group">
-          <label class="form-label" for="username">用户名</label>
-          <input
-            type="text"
-            id="username"
-            class="form-control"
-            [(ngModel)]="username"
-            placeholder="输入用户名"
-          />
-        </div>
+        <form (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="username">用户名</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              class="form-control"
+              autocomplete="username"
+              [(ngModel)]="username"
+              placeholder="输入用户名"
+              required
+            />
+          </div>
 
-        <div class="form-group">
-          <label class="form-label" for="password">密码</label>
-          <input
-            type="password"
-            id="password"
-            class="form-control"
-            [(ngModel)]="password"
-            placeholder="输入密码"
-            (keyup.enter)="onSubmit()"
-          />
-        </div>
+          <div class="form-group">
+            <label class="form-label" for="password">密码</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+              placeholder="输入密码"
+              required
+            />
+          </div>
 
-        <button
-          class="btn btn-primary btn-block"
-          (click)="onSubmit()"
-          [disabled]="auth.loading()"
-        >
-          @if (auth.loading()) {
-            <span class="state-icon" style="font-size: 1rem; animation: spin 0.8s linear infinite; display: inline-block;">&#9696;</span>
-          }
-          {{ auth.loading() ? '登录中...' : '登录' }}
-        </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-block"
+            [disabled]="auth.loading()"
+          >
+            @if (auth.loading()) {
+              <span class="state-icon" style="font-size: 1rem; animation: spin 0.8s linear infinite; display: inline-block;" aria-hidden="true">&#9696;</span>
+            }
+            {{ auth.loading() ? '登录中...' : '登录' }}
+          </button>
+        </form>
 
-        <div class="info-box">
+        <div class="info-box" aria-label="测试账号说明">
           <div class="info-box-title">&#128161; 测试账号</div>
           <div>教师 <code>teacher</code> / <code>123456</code></div>
           <div>学生 <code>student</code> / <code>123456</code></div>
         </div>
       </div>
-    </div>
+    </section>
   `,
 })
 export class LoginComponent {

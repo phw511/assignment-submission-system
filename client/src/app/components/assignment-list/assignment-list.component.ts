@@ -12,7 +12,7 @@ import type { Assignment } from '../../models';
     <!-- 页面头部 -->
     <div class="page-header">
       <div>
-        <h2 class="page-title">作业列表</h2>
+        <h1 class="page-title">作业列表</h1>
         <p class="page-subtitle">{{ auth.isTeacher() ? '管理你发布的作业' : '查看并提交作业' }}</p>
       </div>
       @if (auth.isTeacher()) {
@@ -22,69 +22,81 @@ import type { Assignment } from '../../models';
       }
     </div>
 
-    <!-- 搜索框 -->
+    <!-- 搜索框：遵循 WCAG 2.2 Labels or Instructions -->
     <div class="search-box">
-      <span class="search-box-icon">&#128269;</span>
+      <label class="sr-only" for="assignment-search">按作业标题或描述搜索</label>
+      <span class="search-box-icon" aria-hidden="true">&#128269;</span>
       <input
-        type="text"
+        type="search"
+        id="assignment-search"
         [value]="keyword()"
         (input)="onSearch($event)"
+        aria-controls="assignment-results"
         placeholder="搜索作业标题或描述..."
       />
     </div>
 
+    @if (service.state() === 'success') {
+      <p class="result-count" role="status" aria-live="polite">
+        共 {{ filteredAssignments().length }} 项结果
+      </p>
+    }
+
     <!-- 四种请求状态的界面表达 -->
-    @switch (service.state()) {
-      @case ('loading') {
-        <div class="state-box loading">
-          <span class="state-icon">&#9696;</span>
-          <div class="state-title">加载中</div>
-          <div class="state-desc">正在获取作业列表...</div>
-        </div>
-      }
-      @case ('error') {
-        <div class="state-box">
-          <span class="state-icon" style="color: var(--color-error);">&#9888;</span>
-          <div class="state-title">{{ service.error() }}</div>
-          <button class="btn btn-primary btn-sm" style="margin-top: var(--space-md);" (click)="load()">
-            重试
-          </button>
-        </div>
-      }
-      @case ('success') {
-        @if (filteredAssignments().length === 0) {
-          <div class="state-box">
-            <span class="state-icon">&#128193;</span>
-            <div class="state-title">
-              {{ keyword() ? '未找到匹配的作业' : '暂无作业' }}
-            </div>
-            <div class="state-desc">
-              {{ keyword() ? '试试其他关键词' : (auth.isTeacher() ? '点击右上角发布第一份作业' : '请等待老师发布作业') }}
-            </div>
+    <section id="assignment-results" aria-label="作业列表">
+      @switch (service.state()) {
+        @case ('loading') {
+          <div class="state-box loading" role="status" aria-live="polite">
+            <span class="state-icon" aria-hidden="true">&#9696;</span>
+            <div class="state-title">加载中</div>
+            <div class="state-desc">正在获取作业列表...</div>
           </div>
-        } @else {
-          @for (item of filteredAssignments(); track item.id) {
-            <div class="card card-hover">
-              <div class="assignment-item">
-                <div class="assignment-item-body">
-                  <h3 class="assignment-item-title">
-                    <a [routerLink]="['/assignments', item.id]">{{ item.title }}</a>
-                  </h3>
-                  <p class="assignment-item-desc">{{ item.description }}</p>
-                  <div class="assignment-item-meta">
-                    <span>&#128197; {{ formatDate(item.deadline) }}</span>
-                  </div>
-                </div>
-                <span class="badge" [class]="getBadgeClass(item.status)">
-                  <span class="badge-dot"></span>
-                  {{ getStatusText(item.status) }}
-                </span>
+        }
+        @case ('error') {
+          <div class="state-box" role="alert">
+            <span class="state-icon" style="color: var(--color-error);" aria-hidden="true">&#9888;</span>
+            <div class="state-title">{{ service.error() }}</div>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-top: var(--space-md);" (click)="load()">
+              重试
+            </button>
+          </div>
+        }
+        @case ('success') {
+          @if (filteredAssignments().length === 0) {
+            <div class="state-box" role="status" aria-live="polite">
+              <span class="state-icon" aria-hidden="true">&#128193;</span>
+              <div class="state-title">
+                {{ keyword() ? '未找到匹配的作业' : '暂无作业' }}
+              </div>
+              <div class="state-desc">
+                {{ keyword() ? '试试其他关键词' : (auth.isTeacher() ? '点击右上角发布第一份作业' : '请等待老师发布作业') }}
               </div>
             </div>
+          } @else {
+            @for (item of filteredAssignments(); track item.id) {
+              <article class="card card-hover">
+                <div class="assignment-item">
+                  <div class="assignment-item-body">
+                    <h2 class="assignment-item-title">
+                      <a [routerLink]="['/assignments', item.id]">{{ item.title }}</a>
+                    </h2>
+                    <p class="assignment-item-desc">{{ item.description }}</p>
+                    <div class="assignment-item-meta">
+                      <span aria-hidden="true">&#128197;</span>
+                      <span>截止 {{ formatDate(item.deadline) }}</span>
+                    </div>
+                  </div>
+                  <span class="badge" [class]="getBadgeClass(item.status)">
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {{ getStatusText(item.status) }}
+                  </span>
+                </div>
+              </article>
+            }
           }
         }
       }
-    }
+    </section>
   `,
 })
 export class AssignmentListComponent implements OnInit {

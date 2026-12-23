@@ -14,44 +14,47 @@ import type { Assignment, Submission } from '../../models';
     <a routerLink="/assignments" class="back-link">&larr; 返回列表</a>
 
     @if (loading()) {
-      <div class="state-box loading">
-        <span class="state-icon">&#9696;</span>
+      <div class="state-box loading" role="status" aria-live="polite">
+        <span class="state-icon" aria-hidden="true">&#9696;</span>
         <div class="state-title">加载中</div>
       </div>
     } @else if (error()) {
-      <div class="state-box">
-        <span class="state-icon" style="color: var(--color-error);">&#9888;</span>
+      <div class="state-box" role="alert">
+        <span class="state-icon" style="color: var(--color-error);" aria-hidden="true">&#9888;</span>
         <div class="state-title">{{ error() }}</div>
       </div>
     } @else if (assignment()) {
       <!-- 作业详情卡片 -->
-      <div class="card" style="margin-bottom: var(--space-lg);">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md);">
-          <h2 style="font-size: 1.4rem; font-weight: 700;">{{ assignment()?.title }}</h2>
+      <article class="card" style="margin-bottom: var(--space-lg);" aria-labelledby="assignment-detail-title">
+        <div class="detail-header">
+          <h1 id="assignment-detail-title" class="detail-title">{{ assignment()?.title }}</h1>
           <span class="badge" [class]="getBadgeClass(assignment()?.status ?? '')">
-            <span class="badge-dot"></span>
+            <span class="badge-dot" aria-hidden="true"></span>
             {{ getStatusText(assignment()?.status ?? '') }}
           </span>
         </div>
         <div class="card-meta" style="margin-bottom: var(--space-lg);">
-          <span class="card-meta-item">&#128197; 截止 {{ formatDate(assignment()?.deadline ?? '') }}</span>
+          <span class="card-meta-item">
+            <span aria-hidden="true">&#128197;</span>
+            截止 {{ formatDate(assignment()?.deadline ?? '') }}
+          </span>
         </div>
         <hr class="divider" />
         <div style="white-space: pre-wrap; line-height: 1.8; color: var(--color-text-secondary);">
           {{ assignment()?.description }}
         </div>
-      </div>
+      </article>
 
       <!-- 学生提交区域 -->
       @if (auth.isStudent()) {
-        <div class="card">
-          <h3 class="card-title" style="display: flex; align-items: center; gap: var(--space-sm);">
-            <span>&#9999;</span> 我的提交
-          </h3>
+        <section class="card" aria-labelledby="submit-section-title">
+          <h2 class="card-title" id="submit-section-title" style="display: flex; align-items: center; gap: var(--space-sm);">
+            <span aria-hidden="true">&#9999;</span> 我的提交
+          </h2>
 
           @if (submitError()) {
-            <div class="error-box">
-              <span class="error-box-icon">&#9888;</span>
+            <div class="error-box" role="alert" aria-live="assertive">
+              <span class="error-box-icon" aria-hidden="true">&#9888;</span>
               <span>{{ submitError() }}</span>
             </div>
           }
@@ -61,7 +64,7 @@ import type { Assignment, Submission } from '../../models';
             <div class="grade-result">
               <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
                 <span class="badge badge-active">
-                  <span class="badge-dot"></span>
+                  <span class="badge-dot" aria-hidden="true"></span>
                   {{ mySubmission()?.status === 'graded' ? '已评分' : '已提交' }}
                 </span>
                 <span class="text-muted text-sm">
@@ -88,43 +91,47 @@ import type { Assignment, Submission } from '../../models';
             </div>
           } @else {
             <!-- 未提交：显示表单 -->
-            <div class="form-group" style="margin-top: var(--space-md);">
-              <label class="form-label" for="content">作业内容</label>
-              <textarea
-                id="content"
-                class="form-control"
-                rows="6"
-                [(ngModel)]="content"
-                placeholder="输入作业内容..."
-              ></textarea>
-            </div>
-            <button
-              class="btn btn-primary"
-              (click)="submit()"
-              [disabled]="!content().trim()"
-            >
-              提交作业
-            </button>
+            <form (ngSubmit)="submit()" novalidate>
+              <div class="form-group" style="margin-top: var(--space-md);">
+                <label class="form-label" for="content">作业内容</label>
+                <textarea
+                  id="content"
+                  name="content"
+                  class="form-control"
+                  rows="6"
+                  [(ngModel)]="content"
+                  placeholder="输入作业内容..."
+                  required
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="!content().trim()"
+              >
+                提交作业
+              </button>
+            </form>
           }
-        </div>
+        </section>
       }
 
       <!-- 教师查看提交列表 -->
       @if (auth.isTeacher()) {
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
-            <h3 class="card-title mb-0" style="display: flex; align-items: center; gap: var(--space-sm);">
-              <span>&#128203;</span> 学生提交
+        <section class="card" aria-labelledby="teacher-submissions-title">
+          <div class="panel-header">
+            <h2 class="card-title mb-0" id="teacher-submissions-title" style="display: flex; align-items: center; gap: var(--space-sm);">
+              <span aria-hidden="true">&#128203;</span> 学生提交
               <span class="badge badge-pending">{{ submissions().length }}</span>
-            </h3>
+            </h2>
             <a [routerLink]="['/assignments', assignment()?.id, 'submissions']" class="btn btn-primary btn-sm">
               查看全部并评分 &rarr;
             </a>
           </div>
 
           @if (submissions().length === 0) {
-            <div class="state-box" style="padding: var(--space-xl);">
-              <span class="state-icon">&#128203;</span>
+            <div class="state-box" style="padding: var(--space-xl);" role="status">
+              <span class="state-icon" aria-hidden="true">&#128203;</span>
               <div class="state-title">暂无提交</div>
               <div class="state-desc">等待学生提交作业</div>
             </div>
@@ -134,12 +141,12 @@ import type { Assignment, Submission } from '../../models';
                 <div class="submission-header">
                   <strong style="font-size: 0.95rem;">提交 #{{ sub.id }}</strong>
                   <span class="badge" [class]="sub.status === 'graded' ? 'badge-graded' : 'badge-pending'">
-                    <span class="badge-dot"></span>
+                    <span class="badge-dot" aria-hidden="true"></span>
                     {{ sub.status === 'graded' ? '已评分' : '待批改' }}
                   </span>
                 </div>
                 <p class="text-muted text-sm" style="margin-bottom: var(--space-sm);">
-                  &#128197; {{ formatDate(sub.submitted_at) }}
+                  <span aria-hidden="true">&#128197;</span> {{ formatDate(sub.submitted_at) }}
                 </p>
                 <div class="submission-content-box">{{ sub.content }}</div>
                 @if (sub.status === 'graded') {
@@ -153,7 +160,7 @@ import type { Assignment, Submission } from '../../models';
               </div>
             }
           }
-        </div>
+        </section>
       }
     }
   `,

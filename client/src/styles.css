@@ -757,6 +757,13 @@ textarea.form-control {
   font-weight: 700;
 }
 
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
 .site-footer {
   max-width: 960px;
   margin: 0 auto;
