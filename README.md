@@ -21,7 +21,7 @@ assignment-submission-system/
 │   │   │   ├── auth.service.ts
 │   │   │   ├── assignment.service.ts
 │   │   │   └── submission.service.ts
-│   │   ├── repositories/    # 数据访问层（内存实现，实践 8 替换为 SQLite）
+│   │   ├── repositories/    # 数据访问层（JSON 文件持久化，实践 8 待替换课程统一 Repository）
 │   │   │   ├── user.repository.ts        # 含 seed 测试账号 + bcrypt
 │   │   │   ├── assignment.repository.ts
 │   │   │   └── submission.repository.ts
@@ -79,7 +79,7 @@ assignment-submission-system/
 | 后端 | Fastify | 5.x |
 | 运行时 | Node.js | 24 LTS |
 | 语言 | TypeScript | 5.x |
-| 数据库 | SQLite（开发期） | - |
+| 数据持久化 | JSON 文件（`server/data/*.json`，开发期，待替换课程统一 Repository） | - |
 
 ## 快速开始
 
@@ -127,8 +127,8 @@ npm run dev:client   # 前端 http://localhost:4200
 
 | 实践 | 对应功能 | 完成状态 |
 |------|----------|----------|
-| 实践 1 | Git 仓库 + DevTools 请求观察 | ✅ 仓库已初始化，API 可观察 |
-| 第二章 | 响应式页面 + 可访问性 | ✅ 语义化 HTML + 键盘可操作 |
+| 实践 1 | Git 仓库 + DevTools 请求观察 | ✅ 仓库已初始化并小步提交；API 可观察（待补观察报告） |
+| 第二章 | 响应式页面 + 可访问性 | ✅ 三视口响应式 + WCAG 2.2 基线与证据，见 `docs/accessibility-review.md` |
 | 实践 3 | 关键词过滤（signal + computed） | ✅ assignment-list 组件 |
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty |
 | 实践 5 | Component + Signal 拆分 | ✅ 6 个独立组件 |
@@ -168,6 +168,13 @@ npm test
 # ✅ 教师登录后创建作业 → 201
 # ❌ 未登录创建作业 → 401 UNAUTHORIZED
 # ❌ 学生创建作业 → 403 FORBIDDEN
+
+# 持久化重启验证（创建数据 → tsx watch 重启 → 恢复校验）
+npm run test:persistence
+
+# 三视口 + 键盘走查证据生成（需已启动 npm run dev）
+node client/scripts/visual-evidence.mjs
+# 产物见 docs/evidence/，说明见 docs/accessibility-review.md
 ```
 
 ## 开发纪律
@@ -180,5 +187,9 @@ npm test
 ## AI 使用说明
 
 - 本次作业是否使用 AI：使用
-- 主要用于：项目脚手架生成、初始类型定义、测试用例初稿
-- 人工确认内容：API 设计、权限模型、业务逻辑、安全边界均由本人审查确认
+- 主要用于：项目脚手架生成、初始类型定义、测试用例初稿、可访问性与响应式修复建议、证据采集脚本初版
+- 人工 Review 与修改：
+  - 逐条核对 API Contract（9 接口 / 6 Schema）、权限模型（角色 + 所有权）、错误模型与安全边界，修正认证钩子与错误处理作用域
+  - 按第二章四类问题清单（Structure / Layout / Accessibility / Maintainability）审查页面，调整对比度色值、断点策略与焦点样式，而非直接套用 AI 给出的样式
+  - 用真实浏览器采集三视口截图与键盘 Tab 路径（`docs/evidence/`），核对结果与修复说明一致后才提交
+- 所有提交均为小步提交，可通过 `git log` 查看每步改动；最终理解、验证与提交责任由本人承担（AI Allowed · Human Owned · Evidence Verified）
