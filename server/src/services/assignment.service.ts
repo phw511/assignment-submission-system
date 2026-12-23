@@ -1,15 +1,15 @@
 import type { Assignment, AssignmentStatus, CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
-import { assignmentRepository } from '../repositories/assignment.repository.js';
+import { repositories } from '../repositories/index.js';
 import { Errors } from '../utils/errors.js';
 import type { AuthUser } from '../types.js';
 
 export class AssignmentService {
   async list(filters?: { status?: AssignmentStatus }): Promise<Assignment[]> {
-    return assignmentRepository.findAll(filters);
+    return repositories.assignments.findAll(filters);
   }
 
   async getById(id: number): Promise<Assignment> {
-    const assignment = await assignmentRepository.findById(id);
+    const assignment = await repositories.assignments.findById(id);
     if (!assignment) {
       throw Errors.notFound('作业不存在');
     }
@@ -28,7 +28,7 @@ export class AssignmentService {
       throw Errors.validation('截止时间必须为未来时间');
     }
 
-    return assignmentRepository.create({
+    return repositories.assignments.create({
       ...dto,
       teacher_id: user.id,
     });
@@ -39,7 +39,7 @@ export class AssignmentService {
       throw Errors.forbidden('仅教师可以修改作业');
     }
 
-    const existing = await assignmentRepository.findById(id);
+    const existing = await repositories.assignments.findById(id);
     if (!existing) {
       throw Errors.notFound('作业不存在');
     }
@@ -56,7 +56,7 @@ export class AssignmentService {
       }
     }
 
-    const updated = await assignmentRepository.update(id, dto);
+    const updated = await repositories.assignments.update(id, dto);
     if (!updated) {
       throw Errors.internal('更新失败');
     }
@@ -68,7 +68,7 @@ export class AssignmentService {
       throw Errors.forbidden('仅教师可以删除作业');
     }
 
-    const existing = await assignmentRepository.findById(id);
+    const existing = await repositories.assignments.findById(id);
     if (!existing) {
       throw Errors.notFound('作业不存在');
     }
@@ -77,7 +77,7 @@ export class AssignmentService {
       throw Errors.forbidden('只能删除自己创建的作业');
     }
 
-    await assignmentRepository.delete(id);
+    await repositories.assignments.delete(id);
   }
 }
 

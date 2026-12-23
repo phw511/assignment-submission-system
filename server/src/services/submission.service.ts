@@ -1,6 +1,5 @@
 import type { Submission, CreateSubmissionDto, GradeSubmissionDto } from '@assignment-app/shared';
-import { submissionRepository } from '../repositories/submission.repository.js';
-import { assignmentRepository } from '../repositories/assignment.repository.js';
+import { repositories } from '../repositories/index.js';
 import { Errors } from '../utils/errors.js';
 import type { AuthUser } from '../types.js';
 
@@ -12,7 +11,7 @@ export class SubmissionService {
     }
 
     // 作业必须存在
-    const assignment = await assignmentRepository.findById(assignmentId);
+    const assignment = await repositories.assignments.findById(assignmentId);
     if (!assignment) {
       throw Errors.notFound('作业不存在');
     }
@@ -23,12 +22,12 @@ export class SubmissionService {
     }
 
     // 检查是否重复提交
-    const existing = await submissionRepository.findByStudentAndAssignment(user.id, assignmentId);
+    const existing = await repositories.submissions.findByStudentAndAssignment(user.id, assignmentId);
     if (existing) {
       throw Errors.conflict('已经提交过该作业，不可重复提交');
     }
 
-    return submissionRepository.create({
+    return repositories.submissions.create({
       ...dto,
       assignment_id: assignmentId,
       student_id: user.id,
@@ -36,12 +35,12 @@ export class SubmissionService {
   }
 
   async listByAssignment(assignmentId: number, user: AuthUser): Promise<Submission[]> {
-    const assignment = await assignmentRepository.findById(assignmentId);
+    const assignment = await repositories.assignments.findById(assignmentId);
     if (!assignment) {
       throw Errors.notFound('作业不存在');
     }
 
-    const submissions = await submissionRepository.findByAssignment(assignmentId);
+    const submissions = await repositories.submissions.findByAssignment(assignmentId);
 
     // 学生只能看到自己的提交
     if (user.role === 'student') {
@@ -56,7 +55,7 @@ export class SubmissionService {
       throw Errors.forbidden('仅教师可以评分');
     }
 
-    const submission = await submissionRepository.findById(submissionId);
+    const submission = await repositories.submissions.findById(submissionId);
     if (!submission) {
       throw Errors.notFound('提交记录不存在');
     }
@@ -65,7 +64,7 @@ export class SubmissionService {
       throw Errors.validation('分数必须在 0-100 之间');
     }
 
-    const graded = await submissionRepository.grade(submissionId, dto);
+    const graded = await repositories.submissions.grade(submissionId, dto);
     if (!graded) {
       throw Errors.internal('评分失败');
     }

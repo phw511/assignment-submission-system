@@ -29,7 +29,7 @@ npm-debug.log*
 *.sqlite
 *.db
 
-# Persisted dev data (JSON 文件持久化，开发期数据)
+# Persisted dev data (SQLite 数据库与 JSON 文件，开发期数据)
 server/data/
 
 # Secrets - never commit

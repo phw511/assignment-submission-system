@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { LoginDto, UserWithToken } from '@assignment-app/shared';
-import { userRepository } from '../repositories/user.repository.js';
+import { repositories } from '../repositories/index.js';
 import { Errors } from '../utils/errors.js';
 import type { AuthUser } from '../types.js';
 
@@ -8,12 +8,12 @@ export class AuthService {
   constructor(private app: FastifyInstance) {}
 
   async login(dto: LoginDto): Promise<UserWithToken> {
-    const user = await userRepository.findByUsername(dto.username);
+    const user = await repositories.users.findByUsername(dto.username);
     if (!user) {
       throw Errors.unauthorized('用户名或密码错误');
     }
 
-    const valid = await userRepository.verifyPassword(user, dto.password);
+    const valid = await repositories.users.verifyPassword(user, dto.password);
     if (!valid) {
       throw Errors.unauthorized('用户名或密码错误');
     }

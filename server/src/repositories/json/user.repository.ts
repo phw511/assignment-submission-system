@@ -1,13 +1,14 @@
 import type { User } from '@assignment-app/shared';
-import { loadState, saveState } from '../utils/storage.util.js';
+import { loadState, saveState } from '../../utils/storage.util.js';
+import { mapUserRowToApi, type UserDbRow } from '../../mappers/api.model.js';
+import type { IUserRepository, UserRow } from '../interfaces.js';
 
 /**
- * 用户仓储 - JSON 文件持久化（开发期）
- * 数据落盘到 server/data/users.json，进程重启时自动恢复。
- * 后续替换为 SQLite/PostgreSQL 适配器（实践 8）。
+ * 用户仓储 - JSON 文件实现（可切换后端，DB_DRIVER=json）
+ * 作为课程统一 Repository 的可替换实现保留，默认驱动为 SQLite。
  */
-class UserRepository {
-  private users: Map<number, User & { password_hash: string }> = new Map();
+export class JsonUserRepository implements IUserRepository {
+  private users: Map<number, UserRow> = new Map();
   private nextId = 1;
   private readonly FILE = 'users.json';
 
@@ -19,14 +20,12 @@ class UserRepository {
   }
 
   private async init(): Promise<void> {
-    // 尝试从文件恢复
-    const state = loadState<User & { password_hash: string }>(this.FILE);
+    const state = loadState<UserRow>(this.FILE);
     if (state && state.records.length > 0) {
       state.records.forEach((r) => this.users.set(r.id, r));
       this.nextId = state.nextId;
       return;
     }
-    // 首次启动，seed 测试账号
     await this.seed();
   }
 
@@ -51,7 +50,6 @@ class UserRepository {
     this.persist();
   }
 
-  /** 落盘当前状态 */
   private persist(): void {
     saveState(this.FILE, {
       records: Array.from(this.users.values()),
@@ -59,10 +57,9 @@ class UserRepository {
     });
   }
 
-  /** 内部创建（seed 用，不暴露） */
-  private createInternal(data: Omit<User & { password_hash: string }, 'id' | 'created_at'>): void {
+  private createInternal(data: Omit<UserRow, 'id' | 'created_at'>): UserRow {
     const id = this.nextId++;
-    const user: User & { password_hash: string } = {
+    const user: UserRow = {
       id,
       username: data.username,
       name: data.name,
@@ -71,27 +68,19 @@ class UserRepository {
       created_at: new Date().toISOString(),
     };
     this.users.set(id, user);
+    return user;
   }
 
-  async create(data: Omit<User & { password_hash: string }, 'id' | 'created_at'>): Promise<User> {
-    const id = this.nextId++;
-    const user: User & { password_hash: string } = {
-      id,
-      username: data.username,
-      name: data.name,
-      role: data.role,
-      password_hash: data.password_hash,
-      created_at: new Date().toISOString(),
-    };
-    this.users.set(id, user);
+  async create(data: Omit<UserRow, 'id' | 'created_at'>): Promise<User> {
+    const user = this.createInternal(data);
     this.persist();
-    return this.toSafeUser(user);
+    return mapUserRowToApi(user);
   }
 
-  async findByUsername(username: string): Promise<(User & { password_hash: string }) | null> {
+  async findByUsername(username: string): Promise<UserRow | null> {
     for (const user of this.users.values()) {
       if (user.username === username) {
-        return user;
+        return { ...mapUserRowToApi(user), password_hash: user.password_hash };
       }
     }
     return null;
@@ -99,23 +88,11 @@ class UserRepository {
 
   async findById(id: number): Promise<User | null> {
     const user = this.users.get(id);
-    return user ? this.toSafeUser(user) : null;
+    return user ? mapUserRowToApi(user) : null;
   }
 
-  async verifyPassword(user: User & { password_hash: string }, password: string): Promise<boolean> {
+  async verifyPassword(user: UserRow, password: string): Promise<boolean> {
     const bcrypt = (await import('bcryptjs')).default;
     return bcrypt.compare(password, user.password_hash);
   }
-
-  private toSafeUser(user: User & { password_hash: string }): User {
-    return {
-      id: user.id,
-      username: user.username,
-      name: user.name,
-      role: user.role,
-      created_at: user.created_at,
-    };
-  }
 }
-
-export const userRepository = new UserRepository();

@@ -1,18 +1,16 @@
 import type { Assignment, AssignmentStatus, CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
-import { loadState, saveState } from '../utils/storage.util.js';
-
-interface AssignmentRecord extends Assignment {}
+import { loadState, saveState } from '../../utils/storage.util.js';
+import { mapAssignmentRowToApi, type AssignmentDbRow } from '../../mappers/api.model.js';
+import type { IAssignmentRepository } from '../interfaces.js';
 
 /**
- * 作业仓储 - JSON 文件持久化（开发期）
- * 数据落盘到 server/data/assignments.json，进程重启时自动恢复。
+ * 作业仓储 - JSON 文件实现（可切换后端，DB_DRIVER=json）
  */
-class AssignmentRepository {
-  private assignments: Map<number, AssignmentRecord> = new Map();
+export class JsonAssignmentRepository implements IAssignmentRepository {
+  private assignments: Map<number, AssignmentDbRow> = new Map();
   private nextId = 1;
   private readonly FILE = 'assignments.json';
 
-  /** 初始化完成 Promise，外部可 await 确保数据就绪 */
   readonly ready: Promise<void>;
 
   constructor() {
@@ -20,7 +18,7 @@ class AssignmentRepository {
   }
 
   private async init(): Promise<void> {
-    const state = loadState<AssignmentRecord>(this.FILE);
+    const state = loadState<AssignmentDbRow>(this.FILE);
     if (state && state.records.length > 0) {
       state.records.forEach((r) => this.assignments.set(r.id, r));
       this.nextId = state.nextId;
@@ -37,7 +35,7 @@ class AssignmentRepository {
   async create(data: CreateAssignmentDto & { teacher_id: number }): Promise<Assignment> {
     const id = this.nextId++;
     const now = new Date().toISOString();
-    const assignment: AssignmentRecord = {
+    const assignment: AssignmentDbRow = {
       id,
       title: data.title,
       description: data.description,
@@ -49,7 +47,7 @@ class AssignmentRepository {
     };
     this.assignments.set(id, assignment);
     this.persist();
-    return { ...assignment };
+    return mapAssignmentRowToApi(assignment);
   }
 
   async findAll(filters?: {
@@ -66,12 +64,12 @@ class AssignmentRepository {
     }
 
     results.sort((a, b) => b.created_at.localeCompare(a.created_at));
-    return results.map((a) => ({ ...a }));
+    return results.map(mapAssignmentRowToApi);
   }
 
   async findById(id: number): Promise<Assignment | null> {
     const assignment = this.assignments.get(id);
-    return assignment ? { ...assignment } : null;
+    return assignment ? mapAssignmentRowToApi(assignment) : null;
   }
 
   async update(id: number, data: UpdateAssignmentDto): Promise<Assignment | null> {
@@ -85,7 +83,7 @@ class AssignmentRepository {
     assignment.updated_at = new Date().toISOString();
 
     this.persist();
-    return { ...assignment };
+    return mapAssignmentRowToApi(assignment);
   }
 
   async delete(id: number): Promise<boolean> {
@@ -98,5 +96,3 @@ class AssignmentRepository {
     return this.assignments.has(id);
   }
 }
-
-export const assignmentRepository = new AssignmentRepository();
