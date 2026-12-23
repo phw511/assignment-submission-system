@@ -1,0 +1,238 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AssignmentService } from '../../services/assignment.service';
+import { SubmissionService } from '../../services/submission.service';
+import { AuthService } from '../../services/auth.service';
+import { FormsModule } from '@angular/forms';
+import type { Assignment, Submission } from '../../models';
+
+@Component({
+  selector: 'app-assignment-detail',
+  standalone: true,
+  imports: [RouterLink, FormsModule],
+  template: `
+    <a routerLink="/assignments" class="back-link">&larr; 返回列表</a>
+
+    @if (loading()) {
+      <div class="state-box loading">
+        <span class="state-icon">&#9696;</span>
+        <div class="state-title">加载中</div>
+      </div>
+    } @else if (error()) {
+      <div class="state-box">
+        <span class="state-icon" style="color: var(--color-error);">&#9888;</span>
+        <div class="state-title">{{ error() }}</div>
+      </div>
+    } @else if (assignment()) {
+      <!-- 作业详情卡片 -->
+      <div class="card" style="margin-bottom: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <h2 style="font-size: 1.4rem; font-weight: 700;">{{ assignment()?.title }}</h2>
+          <span class="badge" [class]="getBadgeClass(assignment()?.status ?? '')">
+            <span class="badge-dot"></span>
+            {{ getStatusText(assignment()?.status ?? '') }}
+          </span>
+        </div>
+        <div class="card-meta" style="margin-bottom: var(--space-lg);">
+          <span class="card-meta-item">&#128197; 截止 {{ formatDate(assignment()?.deadline ?? '') }}</span>
+        </div>
+        <hr class="divider" />
+        <div style="white-space: pre-wrap; line-height: 1.8; color: var(--color-text-secondary);">
+          {{ assignment()?.description }}
+        </div>
+      </div>
+
+      <!-- 学生提交区域 -->
+      @if (auth.isStudent()) {
+        <div class="card">
+          <h3 class="card-title" style="display: flex; align-items: center; gap: var(--space-sm);">
+            <span>&#9999;</span> 我的提交
+          </h3>
+
+          @if (submitError()) {
+            <div class="error-box">
+              <span class="error-box-icon">&#9888;</span>
+              <span>{{ submitError() }}</span>
+            </div>
+          }
+
+          @if (mySubmission()) {
+            <!-- 已提交状态 -->
+            <div class="grade-result">
+              <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <span class="badge badge-active">
+                  <span class="badge-dot"></span>
+                  {{ mySubmission()?.status === 'graded' ? '已评分' : '已提交' }}
+                </span>
+                <span class="text-muted text-sm">
+                  {{ formatDate(mySubmission()?.submitted_at ?? '') }}
+                </span>
+              </div>
+
+              <div class="submission-content-box" style="background: rgba(255,255,255,0.6);">
+                {{ mySubmission()?.content }}
+              </div>
+
+              @if (mySubmission()?.status === 'graded') {
+                <div style="display: flex; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-md);">
+                  <span class="grade-result-score">{{ mySubmission()?.grade }} 分</span>
+                  @if (mySubmission()?.feedback) {
+                    <span class="text-muted">— {{ mySubmission()?.feedback }}</span>
+                  }
+                </div>
+              } @else {
+                <p class="text-muted text-sm" style="margin-top: var(--space-md);">
+                  &#8987; 等待教师批改...
+                </p>
+              }
+            </div>
+          } @else {
+            <!-- 未提交：显示表单 -->
+            <div class="form-group" style="margin-top: var(--space-md);">
+              <label class="form-label" for="content">作业内容</label>
+              <textarea
+                id="content"
+                class="form-control"
+                rows="6"
+                [(ngModel)]="content"
+                placeholder="输入作业内容..."
+              ></textarea>
+            </div>
+            <button
+              class="btn btn-primary"
+              (click)="submit()"
+              [disabled]="!content().trim()"
+            >
+              提交作业
+            </button>
+          }
+        </div>
+      }
+
+      <!-- 教师查看提交列表 -->
+      @if (auth.isTeacher()) {
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
+            <h3 class="card-title mb-0" style="display: flex; align-items: center; gap: var(--space-sm);">
+              <span>&#128203;</span> 学生提交
+              <span class="badge badge-pending">{{ submissions().length }}</span>
+            </h3>
+            <a [routerLink]="['/assignments', assignment()?.id, 'submissions']" class="btn btn-primary btn-sm">
+              查看全部并评分 &rarr;
+            </a>
+          </div>
+
+          @if (submissions().length === 0) {
+            <div class="state-box" style="padding: var(--space-xl);">
+              <span class="state-icon">&#128203;</span>
+              <div class="state-title">暂无提交</div>
+              <div class="state-desc">等待学生提交作业</div>
+            </div>
+          } @else {
+            @for (sub of submissions(); track sub.id) {
+              <div class="submission-item">
+                <div class="submission-header">
+                  <strong style="font-size: 0.95rem;">提交 #{{ sub.id }}</strong>
+                  <span class="badge" [class]="sub.status === 'graded' ? 'badge-graded' : 'badge-pending'">
+                    <span class="badge-dot"></span>
+                    {{ sub.status === 'graded' ? '已评分' : '待批改' }}
+                  </span>
+                </div>
+                <p class="text-muted text-sm" style="margin-bottom: var(--space-sm);">
+                  &#128197; {{ formatDate(sub.submitted_at) }}
+                </p>
+                <div class="submission-content-box">{{ sub.content }}</div>
+                @if (sub.status === 'graded') {
+                  <div class="grade-result mt-sm">
+                    <span class="grade-result-score">{{ sub.grade }} 分</span>
+                    @if (sub.feedback) {
+                      <span class="text-muted"> — {{ sub.feedback }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  `,
+})
+export class AssignmentDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private assignmentService = inject(AssignmentService);
+  private submissionService = inject(SubmissionService);
+  auth = inject(AuthService);
+
+  assignment = signal<Assignment | null>(null);
+  submissions = signal<Submission[]>([]);
+  mySubmission = signal<Submission | null>(null);
+  loading = signal(true);
+  error = signal<string | null>(null);
+  content = signal('');
+  submitError = signal<string | null>(null);
+
+  ngOnInit() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.loadAssignment(id);
+  }
+
+  private loadAssignment(id: number) {
+    this.loading.set(true);
+    this.assignmentService.getById(id).subscribe({
+      next: (data) => {
+        this.assignment.set(data);
+        this.loading.set(false);
+        this.loadSubmissions(id);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message ?? '加载失败');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private loadSubmissions(assignmentId: number) {
+    this.submissionService.listByAssignment(assignmentId).subscribe({
+      next: (data) => {
+        this.submissions.set(data);
+        // 学生查找自己的提交
+        if (this.auth.isStudent()) {
+          const mine = data.find((s) => s.student_id === this.auth.currentUser()?.id);
+          this.mySubmission.set(mine ?? null);
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  submit() {
+    const id = this.assignment()?.id;
+    if (!id) return;
+    this.submitError.set(null);
+
+    this.submissionService
+      .submit(id, { content: this.content() })
+      .subscribe({
+        next: (sub) => {
+          this.mySubmission.set(sub);
+          this.content.set('');
+        },
+        error: (err) => {
+          this.submitError.set(err.error?.message ?? '提交失败');
+        },
+      });
+  }
+
+  formatDate(iso: string): string {
+    return new Date(iso).toLocaleString('zh-CN');
+  }
+
+  getStatusText(status: string): string {
+    return { draft: '草稿', active: '进行中', closed: '已截止' }[status] ?? status;
+  }
+
+  getBadgeClass(status: string): string {
+    return { draft: 'badge-pending', active: 'badge-active', closed: 'badge-closed' }[status] ?? 'badge-pending';
+  }
+}
