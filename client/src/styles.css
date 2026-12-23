@@ -846,6 +846,10 @@ textarea.form-control {
     align-items: stretch;
   }
 
+  .assignment-item .badge {
+    align-self: flex-start;
+  }
+
   .assignment-item-desc {
     white-space: normal;
     overflow: visible;

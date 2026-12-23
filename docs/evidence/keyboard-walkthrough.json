@@ -1,0 +1,61 @@
+{
+  "url": "http://localhost:4200/login",
+  "viewport": "1280x800",
+  "note": "Tab 路径覆盖跳过导航链接、主导航、登录表单控件；outline 为 computed style",
+  "steps": [
+    {
+      "step": 1,
+      "tag": "a",
+      "id": null,
+      "text": "跳到主要内容",
+      "ariaLabel": null,
+      "outline": "3px solid rgb(13, 71, 161)",
+      "minHeight": "0px"
+    },
+    {
+      "step": 2,
+      "tag": "a",
+      "id": null,
+      "text": " 作业提交系统",
+      "ariaLabel": "作业提交系统首页",
+      "outline": "3px solid rgb(255, 255, 255)",
+      "minHeight": "auto"
+    },
+    {
+      "step": 3,
+      "tag": "a",
+      "id": null,
+      "text": "登录",
+      "ariaLabel": null,
+      "outline": "3px solid rgb(255, 255, 255)",
+      "minHeight": "36px"
+    },
+    {
+      "step": 4,
+      "tag": "input",
+      "id": "username",
+      "text": "",
+      "ariaLabel": null,
+      "outline": "3px solid rgb(11, 62, 141)",
+      "minHeight": "44px"
+    },
+    {
+      "step": 5,
+      "tag": "input",
+      "id": "password",
+      "text": "",
+      "ariaLabel": null,
+      "outline": "3px solid rgb(12, 66, 149)",
+      "minHeight": "44px"
+    },
+    {
+      "step": 6,
+      "tag": "button",
+      "id": null,
+      "text": "登录",
+      "ariaLabel": null,
+      "outline": "3px solid rgb(44, 94, 173)",
+      "minHeight": "40px"
+    }
+  ]
+}
