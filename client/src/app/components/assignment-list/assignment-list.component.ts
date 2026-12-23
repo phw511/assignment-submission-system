@@ -2,12 +2,12 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AssignmentService } from '../../services/assignment.service';
 import { AuthService } from '../../services/auth.service';
-import type { Assignment } from '../../models';
+import { AssignmentCardComponent } from '../assignment-card/assignment-card.component';
 
 @Component({
   selector: 'app-assignment-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AssignmentCardComponent],
   template: `
     <!-- 页面头部 -->
     <div class="page-header">
@@ -78,24 +78,7 @@ import type { Assignment } from '../../models';
             </div>
           } @else {
             @for (item of filteredAssignments(); track item.id) {
-              <article class="card card-hover">
-                <div class="assignment-item">
-                  <div class="assignment-item-body">
-                    <h2 class="assignment-item-title">
-                      <a [routerLink]="['/assignments', item.id]">{{ item.title }}</a>
-                    </h2>
-                    <p class="assignment-item-desc">{{ item.description }}</p>
-                    <div class="assignment-item-meta">
-                      <span aria-hidden="true">&#128197;</span>
-                      <span>截止 {{ formatDate(item.deadline) }}</span>
-                    </div>
-                  </div>
-                  <span class="badge" [class]="getBadgeClass(item.status)">
-                    <span class="badge-dot" aria-hidden="true"></span>
-                    {{ getStatusText(item.status) }}
-                  </span>
-                </div>
-              </article>
+              <app-assignment-card [assignment]="item" />
             }
           }
         }
@@ -133,22 +116,5 @@ export class AssignmentListComponent implements OnInit {
   onSearch(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this._keyword.set(value);
-  }
-
-  formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('zh-CN', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
-
-  getStatusText(status: string): string {
-    return { draft: '草稿', active: '进行中', closed: '已截止' }[status] ?? status;
-  }
-
-  getBadgeClass(status: string): string {
-    return { draft: 'badge-pending', active: 'badge-active', closed: 'badge-closed' }[status] ?? 'badge-pending';
   }
 }
