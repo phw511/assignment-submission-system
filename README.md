@@ -129,7 +129,7 @@ npm run dev:client   # 前端 http://localhost:4200
 |------|----------|----------|
 | 实践 1 | Git 仓库 + DevTools 请求观察 | ✅ 仓库已初始化并小步提交；API 可观察（待补观察报告） |
 | 第二章 | 响应式页面 + 可访问性 | ✅ 三视口响应式 + WCAG 2.2 基线与证据，见 `docs/accessibility-review.md` |
-| 实践 3 | 关键词过滤（signal + computed） | ✅ assignment-list 组件 |
+| 实践 3 | 关键词过滤（signal + computed）+ 结果计数 + 无结果提示 | ✅ assignment-list 组件，流程说明见 `docs/practice-03-filter.md` |
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty |
 | 实践 5 | Component + Signal 拆分 | ✅ 6 个独立组件 |
 | 实践 6 | Router + Service + Form | ✅ 路由 + 3 个 Service + 表单 |
@@ -175,6 +175,10 @@ npm run test:persistence
 # 三视口 + 键盘走查证据生成（需已启动 npm run dev）
 node client/scripts/visual-evidence.mjs
 # 产物见 docs/evidence/，说明见 docs/accessibility-review.md
+
+# 实践 3 过滤器 Event -> State -> Render 证据生成
+node client/scripts/filter-evidence.mjs
+# 产物见 docs/evidence/filter-walkthrough.json，说明见 docs/practice-03-filter.md
 ```
 
 ## 开发纪律
