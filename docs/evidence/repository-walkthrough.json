@@ -1,0 +1,239 @@
+{
+  "generated_at": "2026-12-23T14:47:51.429Z",
+  "database": "server/data/assignment.db",
+  "driver": "sqlite (node:sqlite)",
+  "tables": [
+    "assignments",
+    "submissions",
+    "users"
+  ],
+  "counts": {
+    "assignments": 16,
+    "submissions": 8,
+    "users": 2
+  },
+  "api_field_whitelists": {
+    "user": [
+      "created_at",
+      "id",
+      "name",
+      "role",
+      "token",
+      "username"
+    ],
+    "assignment": [
+      "created_at",
+      "deadline",
+      "description",
+      "id",
+      "status",
+      "teacher_id",
+      "title",
+      "updated_at"
+    ],
+    "submission": [
+      "assignment_id",
+      "content",
+      "feedback",
+      "grade",
+      "graded_at",
+      "id",
+      "status",
+      "student_id",
+      "submitted_at"
+    ]
+  },
+  "checks": [
+    {
+      "name": "SQLite 三张业务表存在",
+      "expected": [
+        "assignments",
+        "submissions",
+        "users"
+      ],
+      "actual": [
+        "assignments",
+        "submissions",
+        "users"
+      ],
+      "passed": true
+    },
+    {
+      "name": "SQLite 已有真实数据",
+      "expected": "> 0",
+      "actual": {
+        "assignments": 16,
+        "submissions": 8,
+        "users": 2
+      },
+      "passed": true
+    },
+    {
+      "name": "外键约束已启用",
+      "expected": "ON DELETE CASCADE",
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "唯一约束防重复提交",
+      "expected": "UNIQUE (assignment_id, student_id)",
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "教师登录 200",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "登录响应不含 password_hash",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "登录响应字段白名单",
+      "expected": [
+        "created_at",
+        "id",
+        "name",
+        "role",
+        "token",
+        "username"
+      ],
+      "actual": [
+        "created_at",
+        "id",
+        "name",
+        "role",
+        "token",
+        "username"
+      ],
+      "passed": true
+    },
+    {
+      "name": "数据库行确实含 password_hash",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "作业列表 200",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "作业响应字段白名单",
+      "expected": [
+        "created_at",
+        "deadline",
+        "description",
+        "id",
+        "status",
+        "teacher_id",
+        "title",
+        "updated_at"
+      ],
+      "actual": [
+        "created_at",
+        "deadline",
+        "description",
+        "id",
+        "status",
+        "teacher_id",
+        "title",
+        "updated_at"
+      ],
+      "passed": true
+    },
+    {
+      "name": "API Model 与 SQLite 行字段一致",
+      "expected": {
+        "id": 16,
+        "title": "持久化验证_1798037224",
+        "description": "脚本自动创建",
+        "deadline": "2027-06-01T23:59:00Z",
+        "teacher_id": 1,
+        "status": "active",
+        "created_at": "2026-12-23T14:47:05.046Z",
+        "updated_at": "2026-12-23T14:47:05.046Z"
+      },
+      "actual": {
+        "id": 16,
+        "title": "持久化验证_1798037224",
+        "description": "脚本自动创建",
+        "deadline": "2027-06-01T23:59:00Z",
+        "teacher_id": 1,
+        "status": "active",
+        "created_at": "2026-12-23T14:47:05.046Z",
+        "updated_at": "2026-12-23T14:47:05.046Z"
+      },
+      "passed": true
+    },
+    {
+      "name": "提交列表 200",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "提交响应字段白名单",
+      "expected": [
+        "assignment_id",
+        "content",
+        "feedback",
+        "grade",
+        "graded_at",
+        "id",
+        "status",
+        "student_id",
+        "submitted_at"
+      ],
+      "actual": [
+        "assignment_id",
+        "content",
+        "feedback",
+        "grade",
+        "graded_at",
+        "id",
+        "status",
+        "student_id",
+        "submitted_at"
+      ],
+      "passed": true
+    },
+    {
+      "name": "SQL 注入登录被拒绝",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "统一错误模型",
+      "expected": "UNAUTHORIZED",
+      "actual": "UNAUTHORIZED",
+      "passed": true
+    },
+    {
+      "name": "非法 id 参数被 Schema 拦截",
+      "expected": 400,
+      "actual": 400,
+      "passed": true
+    },
+    {
+      "name": "后端 Schema 校验拦截非法输入",
+      "expected": 400,
+      "actual": 400,
+      "passed": true
+    },
+    {
+      "name": "校验错误含统一错误模型",
+      "expected": "VALIDATION_ERROR",
+      "actual": "VALIDATION_ERROR",
+      "passed": true
+    }
+  ],
+  "summary": "18/18 PASS"
+}

@@ -262,23 +262,23 @@ fi
 # ---------- [5/6] 验证数据恢复 ----------
 printf "${BOLD}[5/6] 验证数据恢复${NC}\n"
 
-# 验证 1: 教师重新登录（users.json 恢复）
+# 验证 1: 教师重新登录（统一 Repository 恢复）
 NEW_TEACHER_TOKEN=$(curl -s -X POST "$SERVER_URL/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username":"teacher","password":"123456"}' | json_get token)
-assert_not_empty "$NEW_TEACHER_TOKEN" "重启后教师登录（users.json 恢复）"
+assert_not_empty "$NEW_TEACHER_TOKEN" "重启后教师登录（用户数据恢复）"
 
-# 验证 2: 作业标题一致（assignments.json 恢复）
+# 验证 2: 作业标题一致
 RECOVERED_TITLE=$(curl -s "$SERVER_URL/api/assignments/$ASSIGN_ID" \
   -H "Authorization: Bearer $NEW_TEACHER_TOKEN" | json_get title)
-assert_eq "$RECOVERED_TITLE" "$ASSIGN_TITLE" "作业恢复（assignments.json）title 一致"
+assert_eq "$RECOVERED_TITLE" "$ASSIGN_TITLE" "作业恢复 title 一致"
 
-# 验证 2b: created_at 一致（证明数据从文件恢复而非内存重建）
+# 验证 2b: created_at 一致（证明数据从持久化存储恢复而非内存重建）
 RECOVERED_CREATED_AT=$(curl -s "$SERVER_URL/api/assignments/$ASSIGN_ID" \
   -H "Authorization: Bearer $NEW_TEACHER_TOKEN" | json_get created_at)
-assert_eq "$RECOVERED_CREATED_AT" "$ASSIGN_CREATED_AT" "created_at 一致（数据从文件恢复，非内存重建）"
+assert_eq "$RECOVERED_CREATED_AT" "$ASSIGN_CREATED_AT" "created_at 一致（数据从持久化存储恢复，非内存重建）"
 
-# 验证 3: 提交内容一致（submissions.json 恢复）
+# 验证 3: 提交内容一致
 RECOVERED_CONTENT=$(curl -s "$SERVER_URL/api/assignments/$ASSIGN_ID/submissions" \
   -H "Authorization: Bearer $NEW_TEACHER_TOKEN" | json_get_at 0 content)
 assert_eq "$RECOVERED_CONTENT" "$SUBMIT_CONTENT" "提交恢复（submissions.json）content 一致"
