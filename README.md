@@ -21,10 +21,14 @@ assignment-submission-system/
 │   │   │   ├── auth.service.ts
 │   │   │   ├── assignment.service.ts
 │   │   │   └── submission.service.ts
-│   │   ├── repositories/    # 数据访问层（JSON 文件持久化，实践 8 待替换课程统一 Repository）
-│   │   │   ├── user.repository.ts        # 含 seed 测试账号 + bcrypt
-│   │   │   ├── assignment.repository.ts
-│   │   │   └── submission.repository.ts
+│   │   ├── repositories/    # 统一 Repository 层（接口隔离 + SQLite/JSON 可切换）
+│   │   │   ├── interfaces.ts             # 三个仓储接口 + RepositorySet 契约
+│   │   │   ├── index.ts                  # 工厂：DB_DRIVER=sqlite(默认)|json
+│   │   │   ├── database.ts               # SQLite 建表 / 参数化查询 / 事务 / JSON 迁移
+│   │   │   ├── sqlite/                   # SQLite 实现（默认驱动）
+│   │   │   └── json/                     # JSON 文件实现（可切换后端）
+│   │   ├── mappers/
+│   │   │   └── api.model.ts             # DB Row → API Model 白名单映射（剔除 password_hash）
 │   │   ├── schemas/         # Fastify JSON Schema 验证
 │   │   │   └── index.ts     # createAssignment / updateAssignment / submission / grade / idParam
 │   │   ├── plugins/         # Fastify 插件
@@ -82,7 +86,8 @@ assignment-submission-system/
 | 后端 | Fastify | 5.x |
 | 运行时 | Node.js | 24 LTS |
 | 语言 | TypeScript | 5.x |
-| 数据持久化 | JSON 文件（`server/data/*.json`，开发期，待替换课程统一 Repository） | - |
+| 数据持久化 | SQLite（`server/data/assignment.db`，Node 内置 `node:sqlite`） | - |
+| 可切换后端 | `DB_DRIVER=json`（原 `server/data/*.json`） | - |
 
 ## 快速开始
 
@@ -137,7 +142,7 @@ npm run dev:client   # 前端 http://localhost:4200
 | 实践 5 | Component + Signal 拆分 | ✅ 7 个独立组件（含 AssignmentCard），说明见 `docs/practice-05-06-form.md` |
 | 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 3 个 Service + 表单分状态错误处理，证据见 `docs/practice-05-06-form.md` |
 | 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 9 个接口 + 6 份 Schema + 5 个 inject 用例 |
-| 实践 8 | Repository 模式 + 前后端集成 | ✅ 三层架构（JSON 文件持久化，待替换课程统一 Repository） |
+| 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
 
 ## 架构说明
 
@@ -152,7 +157,7 @@ Request → Route（Schema 验证 + Auth 插件）
 
 - **Route**：只做参数解析和响应状态码设置，不含业务逻辑
 - **Service**：权限检查（角色 + 所有权）、业务校验（截止时间、重复提交等）
-- **Repository**：纯数据访问，当前内存实现，实践 8 替换为 SQLite
+- **Repository**：纯数据访问，通过统一接口隔离持久化细节，默认 SQLite（`DB_DRIVER=json` 可切回 JSON），输出经 `mappers/api.model.ts` 映射为 API Model
 
 **前端状态管理（Signal + Computed）：**
 
@@ -186,6 +191,10 @@ node client/scripts/filter-evidence.mjs
 # 实践 6 表单 400/409 错误处理证据生成
 node client/scripts/form-error-evidence.mjs
 # 产物见 docs/evidence/form-error-*.png，说明见 docs/practice-05-06-form.md
+
+# 实践 8 统一 Repository / SQLite / Map to API Model 证据生成
+node server/scripts/repository-evidence.mjs
+# 产物见 docs/evidence/repository-walkthrough.json，说明见 docs/practice-08-repository.md
 ```
 
 ## 开发纪律
@@ -203,4 +212,5 @@ node client/scripts/form-error-evidence.mjs
   - 逐条核对 API Contract（9 接口 / 6 Schema）、权限模型（角色 + 所有权）、错误模型与安全边界，修正认证钩子与错误处理作用域
   - 按第二章四类问题清单（Structure / Layout / Accessibility / Maintainability）审查页面，调整对比度色值、断点策略与焦点样式，而非直接套用 AI 给出的样式
   - 用真实浏览器采集三视口截图与键盘 Tab 路径（`docs/evidence/`），核对结果与修复说明一致后才提交
+  - 设计统一 Repository 接口与 SQLite 参数化查询/事务，审查 JSON→SQLite 数据迁移与 `sqlite_sequence` 同步，确认 `password_hash` 不随任何 API 响应返回
 - 所有提交均为小步提交，可通过 `git log` 查看每步改动；最终理解、验证与提交责任由本人承担（AI Allowed · Human Owned · Evidence Verified）
