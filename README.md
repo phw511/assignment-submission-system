@@ -144,6 +144,8 @@ npm run dev:client   # 前端 http://localhost:4200
 | 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 9 个接口 + 6 份 Schema + 5 个 inject 用例 |
 | 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
 
+**教师删除作业**：仅作业创建者可在作业详情页看到「删除作业」按钮，点击后弹出二次确认对话框（提示不可恢复并级联删除学生提交与评分）；取消不产生任何变更，确认后调用 `DELETE /api/assignments/:id` 并返回作业列表。证据见 `docs/evidence/delete-walkthrough.json`。
+
 ## 架构说明
 
 **后端三层架构（Route → Service → Repository）：**
@@ -195,6 +197,10 @@ node client/scripts/form-error-evidence.mjs
 # 实践 8 统一 Repository / SQLite / Map to API Model 证据生成
 node server/scripts/repository-evidence.mjs
 # 产物见 docs/evidence/repository-walkthrough.json，说明见 docs/practice-08-repository.md
+
+# 教师删除作业流程证据生成（详情页二次确认 + 取消 + 确认删除）
+node client/scripts/delete-evidence.mjs
+# 产物见 docs/evidence/delete-confirm.png、delete-walkthrough.json
 ```
 
 ## 开发纪律
