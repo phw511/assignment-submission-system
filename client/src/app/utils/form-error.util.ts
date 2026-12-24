@@ -14,7 +14,7 @@ export interface FormErrorInfo {
   hint: string;
 }
 
-export type FormContext = 'createAssignment' | 'submitAssignment' | 'deleteAssignment';
+export type FormContext = 'createAssignment' | 'submitAssignment' | 'deleteAssignment' | 'register';
 
 export function mapFormError(err: unknown, context: FormContext): FormErrorInfo {
   const httpErr = err instanceof HttpErrorResponse ? err : null;
@@ -29,7 +29,9 @@ export function mapFormError(err: unknown, context: FormContext): FormErrorInfo 
       message,
       hint: context === 'createAssignment'
         ? '请检查标题（1-100 字）、作业要求（1-2000 字）及截止时间（必须为未来时间）'
-        : '请检查提交内容（1-5000 字）后重试',
+        : context === 'register'
+          ? '请检查用户名（3-50 位）、姓名（1-50 字）与密码（6-100 位）是否符合要求'
+          : '请检查提交内容（1-5000 字）后重试',
     };
   }
 
@@ -40,9 +42,11 @@ export function mapFormError(err: unknown, context: FormContext): FormErrorInfo 
       message,
       hint: context === 'createAssignment'
         ? '作业状态与当前请求冲突，请修改后重新发布'
-        : context === 'deleteAssignment'
-          ? '作业状态已变化，请返回列表刷新后重试'
-          : '该作业可能已提交或已截止，请返回详情页查看提交状态',
+        : context === 'register'
+          ? '该用户名已被占用，请更换用户名后重新提交'
+          : context === 'deleteAssignment'
+            ? '作业状态已变化，请返回列表刷新后重试'
+            : '该作业可能已提交或已截止，请返回详情页查看提交状态',
     };
   }
 
@@ -51,7 +55,9 @@ export function mapFormError(err: unknown, context: FormContext): FormErrorInfo 
       status,
       code: body.error ?? (status === 403 ? 'FORBIDDEN' : 'NOT_FOUND'),
       message,
-      hint: '该作业可能已被删除，请返回列表刷新',
+      hint: context === 'register'
+        ? '教师注册需要有效邀请码，请向任课教师索取；学生注册可直接提交'
+        : '该作业可能已被删除，请返回列表刷新',
     };
   }
 

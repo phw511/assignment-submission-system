@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <section class="login-page" aria-labelledby="login-title"
       style="max-width: 380px; margin: var(--space-2xl) auto;">
@@ -70,6 +71,10 @@ import { AuthService } from '../../services/auth.service';
           <div>教师 <code>teacher</code> / <code>123456</code></div>
           <div>学生 <code>student</code> / <code>123456</code></div>
         </div>
+
+        <p class="text-center text-sm text-muted" style="margin-top: var(--space-lg);">
+          还没有账号？<a routerLink="/register">注册新账号</a>
+        </p>
       </div>
     </section>
   `,

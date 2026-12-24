@@ -31,7 +31,10 @@ import { AuthService } from '../../services/auth.service';
             </button>
           </div>
         } @else {
-          <a routerLink="/login" class="navbar-link">登录</a>
+          <div class="navbar-right">
+            <a routerLink="/register" class="navbar-link">注册</a>
+            <a routerLink="/login" class="navbar-link">登录</a>
+          </div>
         }
       </div>
     </nav>

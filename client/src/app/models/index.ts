@@ -69,6 +69,14 @@ export interface LoginDto {
   password: string;
 }
 
+export interface RegisterDto {
+  username: string;
+  name: string;
+  password: string;
+  role: UserRole;
+  invite_code?: string;
+}
+
 export interface ApiError {
   error: string;
   message: string;
