@@ -33,7 +33,8 @@ assignment-submission-system/
 │   │   │   └── index.ts     # createAssignment / updateAssignment / submission / grade / idParam
 │   │   ├── plugins/         # Fastify 插件
 │   │   │   ├── auth.plugin.ts    # JWT 解析 + requireAuth 路由配置
-│   │   │   └── error.plugin.ts   # 统一 Error Model（400/401/403/404/409/500）
+│   │   │   ├── error.plugin.ts   # 统一 Error Model（400/401/403/404/409/500）
+│   │   │   └── static.plugin.ts  # 生产模式：托管前端构建产物 + SPA 路由回退
 │   │   └── utils/
 │   │       └── errors.ts    # Errors 工厂：unauthorized / forbidden / notFound / validation / conflict
 │   ├── test/
@@ -90,6 +91,7 @@ assignment-submission-system/
 | 语言 | TypeScript | 5.x |
 | 数据持久化 | SQLite（`server/data/assignment.db`，Node 内置 `node:sqlite`） | - |
 | 可切换后端 | `DB_DRIVER=json`（原 `server/data/*.json`） | - |
+| 静态托管 | `@fastify/static`（生产模式单端口部署） | 11.x |
 
 ## 快速开始
 
@@ -111,6 +113,21 @@ npm run dev
 npm run dev:server   # 后端 http://localhost:3000
 npm run dev:client   # 前端 http://localhost:4200
 ```
+
+开发模式访问 **http://localhost:4200**（前端 dev server，`/api` 由 `proxy.conf.json` 代理到 3000）。
+
+### 生产模式（单端口，演示/答辩用）
+
+```bash
+npm start     # 等价于 npm run build + 启动后端
+# 浏览器访问 http://localhost:3000
+```
+
+构建产物 `client/dist/client/browser` 由 Fastify 经 `@fastify/static` 一并托管：`/api/*`、`/health` 保持 JSON（未匹配的接口返回 JSON 404），其余路径回退到 `index.html` 交给 Angular Router，所以刷新 `/assignments/12` 这类深层路由不会 404。已构建过、只想重启服务时用 `npm run serve`。
+
+### 环境变量
+
+复制 `server/.env.example` 为 `server/.env` 后按需修改；后端启动时（`src/index.ts`）会用 `process.loadEnvFile` 读取该文件，修改后重启进程生效（开发模式 `tsx watch` 会自动重启）。
 
 ### 默认测试账号
 

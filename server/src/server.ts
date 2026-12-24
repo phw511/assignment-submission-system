@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import { setupErrorHandler } from './plugins/error.plugin.js';
+import { setupStaticFrontend, CLIENT_DIST } from './plugins/static.plugin.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { assignmentRoutes } from './routes/assignment.routes.js';
 import { submissionRoutes } from './routes/submission.routes.js';
@@ -47,6 +48,12 @@ export async function buildApp() {
 
   // 健康检查
   app.get('/health', async () => ({ status: 'ok' }));
+
+  // 前端静态资源 + SPA 回退（仅在 client/dist 存在时启用；开发模式仍走 4200）
+  const staticEnabled = await setupStaticFrontend(app);
+  if (staticEnabled) {
+    app.log.info(`静态前端已启用：${CLIENT_DIST}`);
+  }
 
   return app;
 }

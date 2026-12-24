@@ -18,7 +18,9 @@
     "build": "npm run build:shared && npm run build:server && npm run build:client",
     "test:server": "cd server && npm test",
     "test:client": "cd client && npm test",
-    "test:persistence": "bash server/scripts/persistence-test.sh"
+    "test:persistence": "bash server/scripts/persistence-test.sh",
+    "start": "npm run build && npm --workspace @assignment-app/server run start",
+    "serve": "npm --workspace @assignment-app/server run start"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
