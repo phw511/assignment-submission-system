@@ -288,11 +288,9 @@ export class AssignmentDetailComponent implements OnInit {
       });
   }
 
-  /** 仅教师且为作业创建者可见删除入口（与后端权限规则一致） */
+  /** 教师可见删除入口（所有教师均可删除任意作业） */
   canDelete(): boolean {
-    const assignment = this.assignment();
-    return this.auth.isTeacher() && !!assignment &&
-      assignment.teacher_id === this.auth.currentUser()?.id;
+    return this.auth.isTeacher() && !!this.assignment();
   }
 
   openDeleteConfirm(): void {

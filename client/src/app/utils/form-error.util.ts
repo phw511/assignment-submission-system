@@ -51,7 +51,7 @@ export function mapFormError(err: unknown, context: FormContext): FormErrorInfo 
       status,
       code: body.error ?? (status === 403 ? 'FORBIDDEN' : 'NOT_FOUND'),
       message,
-      hint: '只有作业创建者可以删除该作业；若已被删除，请返回列表刷新',
+      hint: '该作业可能已被删除，请返回列表刷新',
     };
   }
 

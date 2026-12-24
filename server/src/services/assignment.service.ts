@@ -73,10 +73,8 @@ export class AssignmentService {
       throw Errors.notFound('作业不存在');
     }
 
-    if (existing.teacher_id !== user.id) {
-      throw Errors.forbidden('只能删除自己创建的作业');
-    }
-
+    // 所有教师均可删除任意作业（便于教学协作管理），
+    // 学生或其他角色删除已在上方 role 检查拦截。
     await repositories.assignments.delete(id);
   }
 }
