@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadState } from '../utils/storage.util.js';
 import type { AssignmentDbRow, SubmissionDbRow, UserDbRow } from '../mappers/api.model.js';
@@ -15,7 +15,10 @@ import type { AssignmentDbRow, SubmissionDbRow, UserDbRow } from '../mappers/api
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // src/repositories/ → src/ → server/
 const DATA_DIR = join(__dirname, '../../data');
-export const DB_FILE = join(DATA_DIR, 'assignment.db');
+/** 数据库文件路径：默认 server/data/assignment.db，测试或 CI 可用 DB_FILE 覆盖以隔离数据 */
+export const DB_FILE = process.env.DB_FILE
+  ? resolve(process.env.DB_FILE)
+  : join(DATA_DIR, 'assignment.db');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -62,8 +65,9 @@ export interface SqliteHandle {
 
 /** 打开数据库连接、建表，并异步完成数据迁移与初始化 */
 export function openDatabase(): SqliteHandle {
-  if (!existsSync(DATA_DIR)) {
-    mkdirSync(DATA_DIR, { recursive: true });
+  const dir = dirname(DB_FILE);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
   }
   const db = new DatabaseSync(DB_FILE);
   db.exec('PRAGMA foreign_keys = ON;');

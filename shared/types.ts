@@ -78,6 +78,16 @@ export interface LoginDto {
   password: string;
 }
 
+// ===== 注册 =====
+export interface RegisterDto {
+  username: string;
+  name: string;
+  password: string;
+  role: UserRole;
+  /** 教师注册需提供邀请码（学生注册可省略） */
+  invite_code?: string;
+}
+
 // ===== 统一错误模型 =====
 export interface ApiError {
   error: string;

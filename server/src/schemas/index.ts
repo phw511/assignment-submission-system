@@ -16,6 +16,21 @@ export const loginSchema = {
   },
 };
 
+// ===== 注册 Schema =====
+export const registerSchema = {
+  body: {
+    type: 'object',
+    required: ['username', 'name', 'password', 'role'],
+    properties: {
+      username: { type: 'string', minLength: 3, maxLength: 50 },
+      name: { type: 'string', minLength: 1, maxLength: 50 },
+      password: { type: 'string', minLength: 6, maxLength: 100 },
+      role: { type: 'string', enum: ['student', 'teacher'] },
+      invite_code: { type: 'string', maxLength: 100 },
+    },
+  },
+};
+
 // ===== 创建作业 Schema（核心 Schema 1）=====
 export const createAssignmentSchema = {
   body: {

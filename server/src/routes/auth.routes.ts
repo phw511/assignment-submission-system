@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 import { AuthService } from '../services/auth.service.js';
-import { loginSchema } from '../schemas/index.js';
-import type { LoginDto } from '@assignment-app/shared';
+import { loginSchema, registerSchema } from '../schemas/index.js';
+import type { LoginDto, RegisterDto } from '@assignment-app/shared';
 
 export async function authRoutes(
   app: FastifyInstance,
@@ -16,5 +16,17 @@ export async function authRoutes(
     const authService = new AuthService(app);
     const result = await authService.login(dto);
     return reply.status(200).send(result);
+  });
+
+  // POST /api/auth/register - 用户注册（无需认证）
+  // 学生可直接注册；教师需在请求体提供正确的 invite_code
+  app.post('/register', {
+    schema: registerSchema,
+    config: { requireAuth: false },
+  }, async (req, reply) => {
+    const dto = req.body as RegisterDto;
+    const authService = new AuthService(app);
+    const result = await authService.register(dto);
+    return reply.status(201).send(result);
   });
 }
