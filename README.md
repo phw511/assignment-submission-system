@@ -14,7 +14,7 @@ assignment-submission-system/
 │   │   ├── server.ts        # 应用入口：Fastify 实例 + 插件注册 + 路由挂载
 │   │   ├── types.ts         # AuthUser / RouteConfig 类型声明
 │   │   ├── routes/          # 路由层（Contract 对齐）
-│   │   │   ├── auth.routes.ts        # POST /api/auth/login
+│   │   │   ├── auth.routes.ts        # POST /api/auth/login、POST /api/auth/register
 │   │   │   ├── assignment.routes.ts  # GET/POST/PUT/DELETE /api/assignments
 │   │   │   └── submission.routes.ts  # POST/GET submissions + PUT grade
 │   │   ├── services/        # 业务逻辑层（权限检查、业务校验）
@@ -37,7 +37,8 @@ assignment-submission-system/
 │   │   └── utils/
 │   │       └── errors.ts    # Errors 工厂：unauthorized / forbidden / notFound / validation / conflict
 │   ├── test/
-│   │   └── assignment.test.ts  # inject 测试（1 成功 + 2 失败场景）
+│   │   ├── assignment.test.ts  # inject 测试（作业接口：1 成功 + 2 失败场景）
+│   │   └── auth.test.ts        # inject 测试（注册接口：3 成功 + 3 失败场景，独立临时库）
 │   ├── .env.example
 │   ├── package.json
 │   └── tsconfig.json
@@ -53,6 +54,7 @@ assignment-submission-system/
 │   │       ├── components/
 │   │       │   ├── navbar/              # 顶部导航栏
 │   │       │   ├── login/               # 登录页
+│   │       │   ├── register/            # 注册页（角色选择 + 教师邀请码 + 分状态错误）
 │   │       │   ├── assignment-list/     # 作业列表（signal + computed 过滤）
 │   │       │   ├── assignment-card/     # 作业卡片（signal input）
 │   │       │   ├── assignment-detail/   # 作业详情 + 学生提交 + 教师查看
@@ -117,11 +119,14 @@ npm run dev:client   # 前端 http://localhost:4200
 | 教师 | teacher | 123456 |
 | 学生 | student | 123456 |
 
+除内置账号外，也可在 `/register` 页自助注册：学生可直接注册并自动登录；教师注册需在 `server/.env` 中配置 `TEACHER_INVITE_CODE`（默认 `TEACHER-2026`）并在表单填入同样的邀请码，避免任意用户自助获得教师权限。
+
 ## API 概览
 
 | Method | URI | 权限 | 功能 |
 |--------|-----|------|------|
 | POST | /api/auth/login | 无需认证 | 登录 |
+| POST | /api/auth/register | 无需认证 | 注册（学生直接注册；教师需邀请码） |
 | GET | /api/assignments | 已登录 | 作业列表 |
 | GET | /api/assignments/:id | 已登录 | 作业详情 |
 | POST | /api/assignments | 教师 | 创建作业 |
@@ -143,6 +148,9 @@ npm run dev:client   # 前端 http://localhost:4200
 | 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 3 个 Service + 表单分状态错误处理，证据见 `docs/practice-05-06-form.md` |
 | 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 9 个接口 + 6 份 Schema + 5 个 inject 用例 |
 | 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
+| 扩展 | 自助注册（角色选择 + 邀请码 + 400/409/403 分状态提示） | ✅ `/register` + 6 个 inject 用例，证据见 `docs/evidence/register-error-403.png` |
+
+**账号注册**：`/register` 页支持自助注册，表单按角色切换字段（教师才显示邀请码），字段级校验在提交时给出提示；服务端错误按状态码分别呈现——400 参数不合法、409 用户名已被占用、403 邀请码错误，并附带错误码与可操作建议。注册成功后直接写入 JWT 会话并跳转作业列表。教师邀请码由 `TEACHER_INVITE_CODE` 控制，密码统一 bcrypt 哈希入库，任何响应都不返回 `password_hash`。
 
 **教师删除作业**：所有教师均可在作业详情页看到「删除作业」按钮（不限创建者），点击后弹出二次确认对话框（提示不可恢复并级联删除学生提交与评分）；取消不产生任何变更，确认后调用 `DELETE /api/assignments/:id` 并返回作业列表。证据见 `docs/evidence/delete-walkthrough.json`。
 
@@ -178,6 +186,14 @@ npm test
 # ✅ 教师登录后创建作业 → 201
 # ❌ 未登录创建作业 → 401 UNAUTHORIZED
 # ❌ 学生创建作业 → 403 FORBIDDEN
+#
+# 注册接口（server/test/auth.test.ts，使用 DB_FILE 指向临时库，不污染开发数据）：
+# ✅ 学生注册 → 201 + token，响应不含 password_hash
+# ✅ 新注册账号可直接登录
+# ✅ 教师凭正确邀请码注册 → 201
+# ❌ 重复用户名 → 409 CONFLICT
+# ❌ 教师邀请码错误 → 403 FORBIDDEN
+# ❌ 密码过短 → 400 VALIDATION_ERROR
 
 # 持久化重启验证（创建数据 → tsx watch 重启 → 恢复校验）
 npm run test:persistence
