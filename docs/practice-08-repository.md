@@ -45,6 +45,7 @@ const assignment = await repositories.assignments.findById(id);
 | 前端动作 | 接口 | 仓储调用 |
 |---|---|---|
 | 登录 | `POST /api/auth/login` | `repositories.users.findByUsername` + `verifyPassword` |
+| 注册 | `POST /api/auth/register` | `repositories.users.findByUsername`（查重）+ `repositories.users.create`（密码 bcrypt 哈希后入库） |
 | 作业列表 / 详情 | `GET /api/assignments[/:id]` | `repositories.assignments.findAll` / `findById` |
 | 教师发布作业 | `POST /api/assignments` | `repositories.assignments.create` |
 | 学生提交作业 | `POST /api/assignments/:id/submissions` | `repositories.submissions.create`（事务） |
@@ -52,7 +53,7 @@ const assignment = await repositories.assignments.findById(id);
 
 ## 3. 处理 loading / error
 
-- 前端 `AssignmentService` / 各组件用 Signal 管理 `idle | loading | success | error` 四态，通过 `@switch` 渲染加载动画、错误重试、空状态与正常列表
+- 前端 `AssignmentService` / 各组件用 Signal 管理 `idle | loading | success | empty | error` 五态，通过 `@switch` 渲染加载动画、错误重试、空状态与正常列表；列表用 `@for … @empty` 呈现「有数据但筛选无结果」，详见 `docs/practice-04-states.md`
 - 表单侧 `form-error.util.ts` 将后端统一错误模型按 400 / 409 映射为可操作提示
 - 后端 `error.plugin.ts` 统一处理校验、认证、授权、冲突与 500 错误
 
@@ -83,4 +84,4 @@ const assignment = await repositories.assignments.findById(id);
 - SQL 注入探测：`username="teacher' OR '1'='1"` → `401 UNAUTHORIZED`；非法 id 参数与非法创建体 → `400 VALIDATION_ERROR`
 - 驱动可替换性：`DB_DRIVER=json` 只读实例化后，输出字段与 SQLite 驱动一致
 
-其他回归：`npx tsc --noEmit` 0 错误、inject 5/5、`npm run test:persistence` 12/12（SQLite 下 tsx watch 重启后 `created_at`、评分、反馈完整恢复）、`npm run build` 成功。
+其他回归：`npx tsc --noEmit` 0 错误、inject 9/9（`node --test` 共 13 项，含 4 项 setup/teardown：作业接口 3 项 + 注册接口 6 项）、`npm run test:persistence` 12/12（bash 脚本，SQLite 下 tsx watch 重启后 `created_at`、评分、反馈完整恢复）、`npm run build` 成功。
