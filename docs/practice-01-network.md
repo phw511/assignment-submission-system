@@ -3,6 +3,7 @@
 > 观察对象：作业提交系统登录页发出的登录请求
 > 观察页面：`http://localhost:4200/login`
 > 机器记录：`docs/evidence/practice-01-network.json`（由 `node client/scripts/network-evidence.mjs` 用真实浏览器采集，token 与密码已脱敏）
+> 本人截图：`docs/evidence/practice-01-devtools.png`（Edge DevTools → 网络面板，选中 `login` 请求查看标头）
 > 观察时间：2026-12-26
 
 ## 1. 环境与 Git
@@ -92,6 +93,10 @@ content-length: 61
 4. 把该请求的 Headers 与 Response 截图，保存为 `docs/evidence/practice-01-devtools.png`，作为「本人观察」的截图证据。
 5. 可选：把密码故意改错再点登录，确认 Network 里 `login` 变成 401、页面上出现红色错误提示。
 
+本人截图（`docs/evidence/practice-01-devtools.png`，1083×557）：左侧请求列表选中 `login`（状态 200、类型 xhr），右侧「标头 → 常规」显示请求 URL `http://localhost:4200/api/auth/login`、请求方法 `POST`、状态代码 `200 OK`、远程地址 `[::1]:4200`；「响应标头」显示 `Content-Type: application/json; charset=utf-8`、`Content-Length: 304`。
+
+![DevTools 网络面板观察登录请求](evidence/practice-01-devtools.png)
+
 ## 6. 核对说明
 
-本报告的请求数据来自真实浏览器抓到的记录（`client/scripts/network-evidence.mjs` 用 Edge 无头模式打开登录页、真实输入并点击登录，由 Chrome DevTools Protocol 的 Network 域采集），404/401 等对照值由 curl 经 4200 开发代理复测；页面行为（跳转、错误框、后续列表请求）由本人在浏览器里逐项核对。
+本报告的请求数据来自真实浏览器抓到的记录（`client/scripts/network-evidence.mjs` 用 Edge 无头模式打开登录页、真实输入并点击登录，由 Chrome DevTools Protocol 的 Network 域采集），401 对照值由 curl 经 4200 开发代理复测；页面行为（跳转、错误框、后续列表请求）由本人在浏览器 DevTools 网络面板里逐项核对并截图留档（`docs/evidence/practice-01-devtools.png`）。
