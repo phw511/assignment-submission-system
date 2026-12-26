@@ -36,7 +36,7 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
       />
     </div>
 
-    @if (service.state() === 'success') {
+    @if (service.state() === 'success' || service.state() === 'empty') {
       <p class="result-count" role="status" aria-live="polite">
         @if (keyword().trim()) {
           筛选出 {{ filteredAssignments().length }} / {{ service.assignments().length }} 项结果
@@ -46,7 +46,7 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
       </p>
     }
 
-    <!-- 四种请求状态的界面表达 -->
+    <!-- 四种请求状态的界面表达：loading / success / empty / error -->
     <section id="assignment-results" aria-label="作业列表">
       @switch (service.state()) {
         @case ('loading') {
@@ -65,21 +65,26 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
             </button>
           </div>
         }
-        @case ('success') {
-          @if (filteredAssignments().length === 0) {
-            <div class="state-box" role="status" aria-live="polite">
-              <span class="state-icon" aria-hidden="true">&#128193;</span>
-              <div class="state-title">
-                {{ keyword() ? '未找到匹配的作业' : '暂无作业' }}
-              </div>
-              <div class="state-desc">
-                {{ keyword() ? '试试其他关键词' : (auth.isTeacher() ? '点击右上角发布第一份作业' : '请等待老师发布作业') }}
-              </div>
+        @case ('empty') {
+          <!-- 请求成功但没有作业：空状态 -->
+          <div class="state-box" role="status" aria-live="polite">
+            <span class="state-icon" aria-hidden="true">&#128193;</span>
+            <div class="state-title">暂无作业</div>
+            <div class="state-desc">
+              {{ auth.isTeacher() ? '点击右上角发布第一份作业' : '请等待老师发布作业' }}
             </div>
-          } @else {
-            @for (item of filteredAssignments(); track item.id) {
-              <app-assignment-card [assignment]="item" />
-            }
+          </div>
+        }
+        @case ('success') {
+          <!-- @for 渲染列表，@empty 呈现「有数据但筛选无结果」 -->
+          @for (item of filteredAssignments(); track item.id) {
+            <app-assignment-card [assignment]="item" />
+          } @empty {
+            <div class="state-box" role="status" aria-live="polite">
+              <span class="state-icon" aria-hidden="true">&#128269;</span>
+              <div class="state-title">未找到匹配的作业</div>
+              <div class="state-desc">试试其他关键词</div>
+            </div>
           }
         }
       }

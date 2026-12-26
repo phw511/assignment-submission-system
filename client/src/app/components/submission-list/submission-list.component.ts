@@ -47,15 +47,8 @@ import type { Submission } from '../../models';
         </div>
       }
       @case ('success') {
-        @if (submissions().length === 0) {
-          <div class="state-box" role="status" aria-live="polite">
-            <span class="state-icon" aria-hidden="true">&#128203;</span>
-            <div class="state-title">暂无学生提交</div>
-            <div class="state-desc">等待学生提交作业</div>
-          </div>
-        } @else {
-          @for (sub of submissions(); track sub.id) {
-            <article class="card" [attr.aria-label]="'学生 #' + sub.student_id + ' 的提交'">
+        @for (sub of submissions(); track sub.id) {
+          <article class="card" [attr.aria-label]="'学生 #' + sub.student_id + ' 的提交'">
               <div class="submission-header">
                 <div style="display: flex; align-items: center; gap: var(--space-sm);">
                   <span class="navbar-avatar" style="background: var(--color-primary-light); color: var(--color-primary);">
@@ -132,7 +125,12 @@ import type { Submission } from '../../models';
                 }
               }
             </article>
-          }
+        } @empty {
+          <div class="state-box" role="status" aria-live="polite">
+            <span class="state-icon" aria-hidden="true">&#128203;</span>
+            <div class="state-title">暂无学生提交</div>
+            <div class="state-desc">等待学生提交作业</div>
+          </div>
         }
       }
     }

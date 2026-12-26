@@ -8,7 +8,8 @@ import type {
   ApiError,
 } from '../models';
 
-type RequestState = 'idle' | 'loading' | 'success' | 'error';
+/** 请求状态：idle（未发起）/ loading / success / empty（请求成功但列表为空）/ error */
+export type RequestState = 'idle' | 'loading' | 'success' | 'empty' | 'error';
 
 @Injectable({ providedIn: 'root' })
 export class AssignmentService {
@@ -38,7 +39,8 @@ export class AssignmentService {
     this.http.get<Assignment[]>(this.apiUrl, params).subscribe({
       next: (data) => {
         this._assignments.set(data);
-        this._state.set(data.length > 0 ? 'success' : 'success'); // empty 由组件判断
+        // 请求成功但无数据 → empty 状态；有数据 → success 状态
+        this._state.set(data.length > 0 ? 'success' : 'empty');
       },
       error: (err) => {
         this._error.set(err.error?.message ?? '加载失败');
