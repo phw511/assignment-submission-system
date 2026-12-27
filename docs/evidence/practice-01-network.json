@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-26T11:38:08.734Z",
+  "capturedAt": "2026-12-27T07:45:42.726Z",
   "page": "http://localhost:4200/login",
   "scenario": "打开登录页 → 输入 student / 123456 → 点击「登录」→ 跳转 /assignments",
   "note": "由 Edge 无头浏览器 + CDP Network 域采集的真实请求；token 与密码已脱敏",
@@ -16,7 +16,7 @@
       "responseHeaders": {
         "access-control-allow-origin": "http://localhost:4200",
         "content-length": "304",
-        "date": "Sat, 26 Dec 2026 11:38:08 GMT",
+        "date": "Sun, 27 Dec 2026 07:45:41 GMT",
         "content-type": "application/json; charset=utf-8",
         "Vary": "Origin",
         "connection": "close",
@@ -38,14 +38,14 @@
       "requestBody": null,
       "responseHeaders": {
         "access-control-allow-origin": "http://localhost:4200",
-        "content-length": "5423",
-        "date": "Sat, 26 Dec 2026 11:38:08 GMT",
+        "content-length": "6384",
+        "date": "Sun, 27 Dec 2026 07:45:41 GMT",
         "content-type": "application/json; charset=utf-8",
         "Vary": "Origin",
         "connection": "close",
         "access-control-allow-credentials": "true"
       },
-      "responseBody": "{\"说明\":\"响应体为数组，共 22 条，此处保留第 1 条示例\",\"示例\":{\"id\":26,\"title\":\"Web 大作业\",\"description\":\"完成一个作业提交系统\",\"deadline\":\"2027-01-02T10:56:58.721Z\",\"teacher_id\":1,\"status\":\"active\",\"created_at\":\"2026-12-26T10:56:58.723Z\",\"updated_at\":\"2026-12-26T10:56:58.723Z\"}}",
+      "responseBody": "{\"说明\":\"响应体为数组，共 26 条，此处保留第 1 条示例\",\"示例\":{\"id\":30,\"title\":\"表单错误处理验证_1798357445050\",\"description\":\"用于验证 409 重复提交冲突提示\",\"deadline\":\"2027-01-03T07:44:05.050Z\",\"teacher_id\":1,\"status\":\"active\",\"created_at\":\"2026-12-27T07:44:05.061Z\",\"updated_at\":\"2026-12-27T07:44:05.061Z\"}}",
       "protocol": "http/1.1",
       "remoteIPAddress": "[::1]",
       "remotePort": 4200

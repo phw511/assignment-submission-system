@@ -5,10 +5,13 @@
     {
       "phase": "初始加载",
       "keyword": "",
-      "countText": "共 22 项作业",
-      "renderedCards": 22,
+      "countText": "共 25 项作业",
+      "renderedCards": 25,
       "emptyHint": null,
       "titles": [
+        "持久化验证_1798357395",
+        "Web 大作业",
+        "Web 大作业",
         "Web 大作业",
         "Web 大作业",
         "Web 大作业",
@@ -34,26 +37,23 @@
       ]
     },
     {
-      "phase": "输入关键词「Web 」",
-      "keyword": "Web ",
-      "countText": "筛选出 8 / 22 项结果",
-      "renderedCards": 8,
+      "phase": "输入关键词「持久化验」",
+      "keyword": "持久化验",
+      "countText": "筛选出 5 / 25 项结果",
+      "renderedCards": 5,
       "emptyHint": null,
       "titles": [
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业",
-        "Web 大作业"
+        "持久化验证_1798357395",
+        "持久化验证_1798037224",
+        "持久化验证_1797959091",
+        "持久化验证_1797956750",
+        "持久化验证_1797956650"
       ]
     },
     {
       "phase": "输入无匹配关键词",
       "keyword": "不存在的关键词ZZZ",
-      "countText": "筛选出 0 / 22 项结果",
+      "countText": "筛选出 0 / 25 项结果",
       "renderedCards": 0,
       "emptyHint": "未找到匹配的作业",
       "titles": []
@@ -61,10 +61,13 @@
     {
       "phase": "清空搜索框",
       "keyword": "",
-      "countText": "共 22 项作业",
-      "renderedCards": 22,
+      "countText": "共 25 项作业",
+      "renderedCards": 25,
       "emptyHint": null,
       "titles": [
+        "持久化验证_1798357395",
+        "Web 大作业",
+        "Web 大作业",
         "Web 大作业",
         "Web 大作业",
         "Web 大作业",

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T14:47:51.429Z",
+  "generated_at": "2026-12-27T07:43:41.820Z",
   "database": "server/data/assignment.db",
   "driver": "sqlite (node:sqlite)",
   "tables": [
@@ -8,9 +8,9 @@
     "users"
   ],
   "counts": {
-    "assignments": 16,
-    "submissions": 8,
-    "users": 2
+    "assignments": 25,
+    "submissions": 9,
+    "users": 6
   },
   "api_field_whitelists": {
     "user": [
@@ -62,9 +62,9 @@
       "name": "SQLite 已有真实数据",
       "expected": "> 0",
       "actual": {
-        "assignments": 16,
-        "submissions": 8,
-        "users": 2
+        "assignments": 25,
+        "submissions": 9,
+        "users": 6
       },
       "passed": true
     },
@@ -151,24 +151,24 @@
     {
       "name": "API Model 与 SQLite 行字段一致",
       "expected": {
-        "id": 16,
-        "title": "持久化验证_1798037224",
+        "id": 29,
+        "title": "持久化验证_1798357395",
         "description": "脚本自动创建",
         "deadline": "2027-06-01T23:59:00Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-23T14:47:05.046Z",
-        "updated_at": "2026-12-23T14:47:05.046Z"
+        "created_at": "2026-12-27T07:43:15.979Z",
+        "updated_at": "2026-12-27T07:43:15.979Z"
       },
       "actual": {
-        "id": 16,
-        "title": "持久化验证_1798037224",
+        "id": 29,
+        "title": "持久化验证_1798357395",
         "description": "脚本自动创建",
         "deadline": "2027-06-01T23:59:00Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-23T14:47:05.046Z",
-        "updated_at": "2026-12-23T14:47:05.046Z"
+        "created_at": "2026-12-27T07:43:15.979Z",
+        "updated_at": "2026-12-27T07:43:15.979Z"
       },
       "passed": true
     },
