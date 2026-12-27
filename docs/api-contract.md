@@ -3,7 +3,7 @@
 > API CONTRACT · v1.1
 > 项目名称：Assignment Submission System
 > 技术栈：Angular 19 + Fastify 5 + TypeScript
-> 接口数量：10 个 REST API　|　Schema 数量：7 份 JSON Schema
+> 接口数量：10 个 REST API　|　Schema 数量：8 份 JSON Schema
 > 文档版本：v1.1　|　文档日期：2026-12-26
 
 ## 目录
@@ -12,7 +12,7 @@
 - 二、通用约定（2.1 Base URL 与请求格式　2.2 认证机制　2.3 角色权限模型　2.4 统一错误响应　2.5 状态码约定）
 - 三、资源模型（3.1 User　3.2 Assignment　3.3 Submission）
 - 四、接口详细定义（4.1 用户登录　4.2 获取作业列表　4.3 获取作业详情　4.4 创建作业　4.5 修改作业　4.6 删除作业　4.7 学生提交作业　4.8 获取提交列表　4.9 教师评分　4.10 用户注册）
-- 五、JSON Schema 定义（5.1 登录 Schema　5.2 创建作业 Schema　5.3 修改作业 Schema　5.4 提交作业 Schema　5.5 评分 Schema　5.6 ID 参数 Schema　5.7 注册 Schema）
+- 五、JSON Schema 定义（5.1 登录 Schema　5.2 创建作业 Schema　5.3 修改作业 Schema　5.4 提交作业 Schema　5.5 评分 Schema　5.6 ID 参数 Schema　5.7 注册 Schema　5.8 作业列表 Query Schema）
 - 六、状态码与错误码对照表
 - 七、AI 使用与 Review 说明
 
@@ -24,7 +24,7 @@
 
 本文档定义"作业提交系统"（Assignment Submission System）前后端之间的 API 契约。契约是系统协作的唯一真相来源：前端按契约调用接口，后端按契约实现验证与响应，测试按契约编写断言。任何一方变更接口前，须先修订本文档并同步代码。
 
-本契约满足《Web 应用技术》第四章实践任务要求：至少设计 6 个接口、每个接口包含 Method / URI / 功能说明 / Auth / 参数 / Success 与 Error Response，且至少 2 个接口附 Schema。本系统实际提供 10 个接口与 7 份 JSON Schema，全面覆盖课程要求。
+本契约满足《Web 应用技术》第四章实践任务要求：至少设计 6 个接口、每个接口包含 Method / URI / 功能说明 / Auth / 参数 / Success 与 Error Response，且至少 2 个接口附 Schema。本系统实际提供 10 个接口与 8 份 JSON Schema，全面覆盖课程要求。
 
 ## 1.2 系统简介
 
@@ -46,7 +46,7 @@
 | 基线代码 | assignment-submission-system（2026-12-26） |
 | API 前缀 | /api |
 | 接口总数 | 10 |
-| Schema 总数 | 7 |
+| Schema 总数 | 8 |
 
 **版本变更记录**
 
@@ -54,6 +54,7 @@
 |------|------|----------|
 | v1.0 | 2026-12-23 | 初版：9 个接口、6 份 Schema |
 | v1.1 | 2026-12-26 | 新增 `POST /api/auth/register`（4.10）与 `registerSchema`（5.7）；修正 2.2「除登录、注册外均需 Token」；修正 2.3 所有权口径：修改仅创建者本人，删除所有教师均可、学生不可；3.1 username 补充注册长度约束；状态码矩阵新增「注册」列；7.1/7.2 补充注册相关的 AI 使用与人工 Review 说明 |
+| v1.2 | 2026-12-27 | 补齐 Query Schema：新增 `listAssignmentsQuerySchema`（5.8），`GET /api/assignments` 对 `status` 查询参数做枚举校验（非法值 400 VALIDATION_ERROR），覆盖实践 7「Params / Query / Body Schema」三项要求；状态码矩阵「作业列表」补 400 列 |
 
 ---
 
@@ -259,6 +260,7 @@ Content-Type: application/json
 |----|------|
 | 功能 | 返回当前可见的作业列表，可按状态筛选 |
 | 认证 | 需登录（任意角色） |
+| Schema | listAssignmentsQuerySchema（见 5.8） |
 
 ### 请求 Query 参数
 
@@ -292,6 +294,7 @@ Authorization: Bearer <token>
 
 | 状态码 | 错误码 | 触发场景 |
 |--------|--------|----------|
+| 400 | VALIDATION_ERROR | `status` 不在 `draft \| active \| closed` 枚举内，由 Query Schema 在 Handler 前拒绝 |
 | 401 | UNAUTHORIZED | 缺少 Token 或 Token 无效 |
 
 ## 4.3 `GET /api/assignments/:id` — 获取作业详情
@@ -694,7 +697,7 @@ Content-Type: application/json
 
 # 五、JSON Schema 定义
 
-本章给出 7 份 JSON Schema 的完整定义，对应后端 `server/src/schemas/index.ts` 中的导出。Schema 基于 JSON Schema draft 标准，由 Fastify 内置的验证器在请求进入 Handler 前执行。验证失败时直接返回 400，不进入 Service 层。课程要求至少 2 份 Schema，本系统提供 7 份，全面覆盖所有写操作的请求体验证。
+本章给出 8 份 JSON Schema 的完整定义，对应后端 `server/src/schemas/index.ts` 中的导出。Schema 基于 JSON Schema draft 标准，由 Fastify 内置的验证器在请求进入 Handler 前执行。验证失败时直接返回 400，不进入 Service 层。课程要求至少 2 份 Schema，本系统提供 8 份，覆盖 Params、Query 与所有写操作的 Body 验证。
 
 ## 5.1 登录 Schema（loginSchema）
 
@@ -820,6 +823,24 @@ Content-Type: application/json
 }
 ```
 
+## 5.8 作业列表 Query Schema（listAssignmentsQuerySchema，v1.2 新增）
+
+用于 `GET /api/assignments` 查询参数验证，补齐实践 7 的 Query Schema 维度。`status` 限定为三种合法枚举；`additionalProperties: false` 配合 Fastify 默认 Ajv `removeAdditional: true`，未知查询参数在验证阶段被剥离，不会传入 Service 层。
+
+```json
+{
+  "querystring": {
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["draft", "active", "closed"] }
+    },
+    "additionalProperties": false
+  }
+}
+```
+
+实测：`GET /api/assignments?status=INVALID_STATUS` → `400 VALIDATION_ERROR`，`details[0].keyword = "enum"`；`GET /api/assignments?status=active` → `200`。
+
 ---
 
 # 六、状态码与错误码对照表
@@ -831,7 +852,7 @@ Content-Type: application/json
 | 200 | — | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ | ✓ |  |
 | 201 | — |  |  |  | ✓ |  |  | ✓ |  |  | ✓ |
 | 204 | — |  |  |  |  |  | ✓ |  |  |  |  |
-| 400 | VALIDATION_ERROR | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 400 | VALIDATION_ERROR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 401 | UNAUTHORIZED | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | 403 | FORBIDDEN |  |  |  | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |
 | 404 | NOT_FOUND |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ |  |

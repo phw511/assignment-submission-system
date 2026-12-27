@@ -29,7 +29,7 @@ assignment-submission-system/
 │   │   │   └── json/                     # JSON 文件实现（可切换后端）
 │   │   ├── mappers/
 │   │   │   └── api.model.ts             # DB Row → API Model 白名单映射（剔除 password_hash）
-│   │   ├── schemas/         # Fastify JSON Schema 验证（7 份）
+│   │   ├── schemas/         # Fastify JSON Schema 验证（8 份，含 Params / Query / Body）
 │   │   │   └── index.ts     # login / register / createAssignment / updateAssignment / createSubmission / gradeSubmission / idParam
 │   │   ├── plugins/         # Fastify 插件
 │   │   │   ├── auth.plugin.ts    # JWT 解析 + requireAuth 路由配置
@@ -85,7 +85,8 @@ assignment-submission-system/
 
 | 文档 | 内容 |
 |------|------|
-| `docs/api-contract.md` | API Contract v1.1（10 个接口 / 7 份 Schema，含注册接口与权限口径修订） |
+| `docs/api-contract.md` | API Contract v1.2（10 个接口 / 8 份 Schema，含注册接口与 Query Schema） |
+| `docs/backend-review.md` | 后端 Review 五维度自评清单（Contract / Validation / Architecture / Security / Evidence） |
 | `docs/practice-01-network.md` | 实践 1：登录请求观察报告（五要素、原文、白话解释、DevTools 复现步骤） |
 | `docs/practice-03-filter.md` | 实践 3：关键词过滤 Event → State → Render |
 | `docs/practice-04-states.md` | 实践 4：loading / success / empty / error 四态与证据链 |
@@ -176,7 +177,7 @@ npm start     # 等价于 npm run build + 启动后端
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty 四态 + 三态截图与证据链，见 `docs/practice-04-states.md` |
 | 实践 5 | Component + Signal 拆分 | ✅ 8 个独立组件（含 AssignmentCard），说明见 `docs/practice-05-06-form.md` |
 | 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 3 个 Service + 表单分状态错误处理，列表空状态用 `@for … @empty`，证据见 `docs/practice-05-06-form.md` |
-| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 10 个接口 + 7 份 Schema + 9 个 inject 用例（`node --test` 共 13 项，含 4 项 setup/teardown） |
+| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 10 个接口 + 8 份 Schema（Params/Query/Body）+ 11 个 inject 用例（`node --test` 共 15 项，含 4 项 setup/teardown） |
 | 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
 | 扩展 | 自助注册（角色选择 + 邀请码 + 400/409/403 分状态提示） | ✅ `/register` + 6 个 inject 用例，证据见 `docs/evidence/register-error-403.png` |
 
@@ -208,7 +209,7 @@ Request → Route（Schema 验证 + Auth 插件）
 ## 运行测试
 
 ```bash
-# 后端 inject 测试（node --test 共 13 项 = 9 个真实用例 + 4 个 setup/teardown；满足实践 7 要求：1 成功 + 2 失败场景）
+# 后端 inject 测试（node --test 共 15 项 = 11 个真实用例 + 4 个 setup/teardown；满足实践 7 要求：1 成功 + 2 失败场景）
 cd server
 npm test
 
@@ -271,7 +272,7 @@ node client/scripts/delete-evidence.mjs
 - 本次作业是否使用 AI：使用
 - 主要用于：项目脚手架生成、初始类型定义、测试用例初稿、可访问性与响应式修复建议、证据采集脚本初版
 - 人工 Review 与修改：
-  - 逐条核对 API Contract（v1.1：10 个接口 / 7 份 Schema，入库版本见 `docs/api-contract.md`）、权限模型（角色 + 所有权；修改仅创建者、删除所有教师均可）、错误模型与安全边界（教师注册邀请码、响应不含 password_hash），修正认证钩子与错误处理作用域
+  - 逐条核对 API Contract（v1.2：10 个接口 / 8 份 Schema，入库版本见 `docs/api-contract.md`）、权限模型（角色 + 所有权；修改仅创建者、删除所有教师均可）、错误模型与安全边界（教师注册邀请码、响应不含 password_hash），修正认证钩子与错误处理作用域
   - 按第二章四类问题清单（Structure / Layout / Accessibility / Maintainability）审查页面，调整对比度色值、断点策略与焦点样式，而非直接套用 AI 给出的样式
   - 用真实浏览器采集三视口截图与键盘 Tab 路径（`docs/evidence/`），核对结果与修复说明一致后才提交
   - 设计统一 Repository 接口与 SQLite 参数化查询/事务，审查 JSON→SQLite 数据迁移与 `sqlite_sequence` 同步，确认 `password_hash` 不随任何 API 响应返回
