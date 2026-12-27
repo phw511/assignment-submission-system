@@ -5,6 +5,7 @@ import {
   createAssignmentSchema,
   updateAssignmentSchema,
   idParamSchema,
+  listAssignmentsQuerySchema,
 } from '../schemas/index.js';
 import type { CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
 import type { AuthUser } from '../types.js';
@@ -15,12 +16,11 @@ export async function assignmentRoutes(
 ) {
   // GET /api/assignments - 获取作业列表（需登录）
   app.get('/assignments', {
+    schema: listAssignmentsQuerySchema,
     preHandler: [authenticate],
   }, async (req) => {
-    const query = req.query as { status?: string };
-    return assignmentService.list(
-      query.status ? { status: query.status as 'draft' | 'active' | 'closed' } : undefined,
-    );
+    const { status } = req.query as { status?: 'draft' | 'active' | 'closed' };
+    return assignmentService.list(status ? { status } : undefined);
   });
 
   // GET /api/assignments/:id - 获取作业详情（需登录）

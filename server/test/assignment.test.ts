@@ -84,6 +84,45 @@ describe('Assignment API - inject 测试', () => {
     assert.equal(body.error, 'FORBIDDEN');
   });
 
+  // ===== 失败场景 3：Query Schema 拦截非法 status =====
+  it('❌ GET /api/assignments 非法 status 查询参数返回 400', async () => {
+    const loginRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'teacher', password: '123456' },
+    });
+    const { token } = JSON.parse(loginRes.body);
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/assignments?status=INVALID_STATUS',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 400);
+    const body = JSON.parse(res.body);
+    assert.equal(body.error, 'VALIDATION_ERROR');
+  });
+
+  // ===== 成功场景 2：Query Schema 放行合法 status =====
+  it('✅ GET /api/assignments 合法 status 查询返回 200', async () => {
+    const loginRes = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'teacher', password: '123456' },
+    });
+    const { token } = JSON.parse(loginRes.body);
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/assignments?status=active',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 200);
+    const list = JSON.parse(res.body);
+    assert.ok(Array.isArray(list));
+    assert.ok(list.every((item: { status: string }) => item.status === 'active'));
+  });
+
   it('teardown', async () => {
     await app.close();
   });

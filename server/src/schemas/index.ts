@@ -31,6 +31,17 @@ export const registerSchema = {
   },
 };
 
+// ===== 作业列表 Query Schema =====
+export const listAssignmentsQuerySchema = {
+  querystring: {
+    type: 'object',
+    properties: {
+      status: { type: 'string', enum: ['draft', 'active', 'closed'] },
+    },
+    additionalProperties: false,
+  },
+};
+
 // ===== 创建作业 Schema（核心 Schema 1）=====
 export const createAssignmentSchema = {
   body: {
