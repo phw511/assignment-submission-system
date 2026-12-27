@@ -20,6 +20,17 @@ export async function buildApp() {
   const app = Fastify({
     logger: {
       level: 'info',
+      // 日志脱敏：认证头、密码与邀请码不进入日志（后端 Review · Security 维度）
+      redact: {
+        paths: [
+          'req.headers.authorization',
+          'req.body.password',
+          'req.body.invite_code',
+          '*.password',
+          '*.token',
+        ],
+        censor: '[REDACTED]',
+      },
       transport: {
         target: 'pino-pretty',
         options: { translateTime: 'HH:MM:ss', singleLine: false },
