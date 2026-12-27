@@ -4,7 +4,7 @@
  * 运行（需先 npm run dev）：
  *   node client/scripts/delete-evidence.mjs
  *
- * 验证：教师创建者可见删除按钮、学生不可见、二次确认可取消、确认后删除并跳转、SQLite 记录消失
+ * 验证：教师可见删除按钮、学生不可见、二次确认可取消、确认后删除并跳转、SQLite 记录消失
  * 产出：docs/evidence/delete-confirm.png、docs/evidence/delete-walkthrough.json
  */
 import { spawn } from 'node:child_process';
@@ -151,6 +151,8 @@ async function main() {
     await waitFor(cdp, `!!document.querySelector('.modal-dialog[role="dialog"]')`);
     const dialogText = await evalJs(cdp, `document.querySelector('.modal-dialog').textContent.replace(/\\s+/g,' ').trim()`);
     assert(dialogText.includes('不可恢复') && dialogText.includes('学生提交与评分'), '确认框未说明级联删除风险');
+    // 组件通过 setTimeout(..., 0) 在渲染后聚焦，需等待一个 tick 避免竞态
+    await waitFor(cdp, `document.activeElement?.id === 'confirm-delete-btn'`, 3000);
     const focused = await evalJs(cdp, `document.activeElement?.id`);
     assert(focused === 'confirm-delete-btn', '打开对话框后应聚焦确认按钮，实际: ' + focused);
     await capture(cdp, 'delete-confirm.png');

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, afterNextRender, Injector } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AssignmentService } from '../../services/assignment.service';
 import { SubmissionService } from '../../services/submission.service';
@@ -220,6 +220,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
 export class AssignmentDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private injector = inject(Injector);
   private assignmentService = inject(AssignmentService);
   private submissionService = inject(SubmissionService);
   auth = inject(AuthService);
@@ -297,7 +298,10 @@ export class AssignmentDetailComponent implements OnInit {
     if (!this.canDelete()) return;
     this.deleteError.set(null);
     this.showDeleteConfirm.set(true);
-    setTimeout(() => document.getElementById('confirm-delete-btn')?.focus(), 0);
+    // 在 Angular 完成对话框渲染后聚焦，避免 setTimeout 早于 DOM 生成
+    afterNextRender(() => {
+      document.getElementById('confirm-delete-btn')?.focus();
+    }, { injector: this.injector });
   }
 
   cancelDelete(): void {
