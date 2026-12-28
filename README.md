@@ -47,7 +47,7 @@ assignment-submission-system/
 │   ├── src/
 │   │   ├── index.html
 │   │   ├── main.ts          # bootstrapApplication
-│   │   ├── styles.css       # 全局样式 + CSS 变量
+│   │   ├── styles.css       # Tailwind 入口：@tailwind 三层 + @layer components（@apply）+ :root 变量
 │   │   └── app/
 │   │       ├── app.component.ts     # 根组件（navbar + router-outlet）
 │   │       ├── app.config.ts        # provideRouter + provideHttpClient + 拦截器
@@ -75,6 +75,8 @@ assignment-submission-system/
 │   │       └── interceptors/
 │   │           └── auth.interceptor.ts   # 自动附加 JWT Bearer Token
 │   ├── angular.json
+│   ├── tailwind.config.js   # Tailwind 主题：设计令牌（颜色/阴影/圆角）+ 断点 tab 768 / desk 1024
+│   ├── postcss.config.js    # PostCSS：tailwindcss + autoprefixer
 │   ├── proxy.conf.json      # /api → http://localhost:3000
 │   ├── package.json
 │   └── tsconfig.json
@@ -100,6 +102,7 @@ assignment-submission-system/
 | 层级 | 技术 | 版本 |
 |------|------|------|
 | 前端 | Angular | 19+ |
+| 样式 | Tailwind CSS（PostCSS + autoprefixer；语义组件类在 `@layer components` 用 `@apply` 实现） | 3.4 |
 | 后端 | Fastify | 5.x |
 | 运行时 | Node.js | 24 LTS |
 | 语言 | TypeScript | 5.x |

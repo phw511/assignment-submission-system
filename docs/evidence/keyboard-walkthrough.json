@@ -45,7 +45,7 @@
       "id": "username",
       "text": "",
       "ariaLabel": null,
-      "outline": "3px solid rgb(11, 62, 141)",
+      "outline": "3px solid rgb(13, 71, 161)",
       "minHeight": "44px"
     },
     {
@@ -54,7 +54,7 @@
       "id": "password",
       "text": "",
       "ariaLabel": null,
-      "outline": "3px solid rgb(12, 66, 149)",
+      "outline": "3px solid rgb(13, 71, 161)",
       "minHeight": "44px"
     }
   ]

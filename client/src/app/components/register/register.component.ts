@@ -23,7 +23,7 @@ import type { UserRole } from '../../models';
         <div class="text-center mb-0" style="margin-bottom: var(--space-xl);">
           <div style="font-size: 2.5rem; margin-bottom: var(--space-sm);" aria-hidden="true">&#128221;</div>
           <h1 id="register-title" style="font-size: 1.4rem; font-weight: 700;">注册账号</h1>
-          <p class="text-muted text-sm" style="margin-top: var(--space-xs);">
+          <p class="text-ink-muted text-[0.82rem]" style="margin-top: var(--space-xs);">
             学生可直接注册；教师账号需邀请码
           </p>
         </div>
@@ -33,10 +33,10 @@ import type { UserRole } from '../../models';
             <span class="error-box-icon" aria-hidden="true">&#9888;</span>
             <span>
               <span class="font-bold">{{ err.message }}</span>
-              <span class="text-sm" style="display: block; margin-top: var(--space-xs);">
+              <span class="text-[0.82rem]" style="display: block; margin-top: var(--space-xs);">
                 {{ err.hint }}
               </span>
-              <span class="text-sm text-muted" style="display: block; margin-top: var(--space-xs);">
+              <span class="text-[0.82rem] text-ink-muted" style="display: block; margin-top: var(--space-xs);">
                 错误码：{{ err.status }} {{ err.code }}
               </span>
             </span>
@@ -166,25 +166,18 @@ import type { UserRole } from '../../models';
             [disabled]="auth.loading()"
           >
             @if (auth.loading()) {
-              <span class="state-icon" style="font-size: 1rem; animation: spin 0.8s linear infinite; display: inline-block;" aria-hidden="true">&#9696;</span>
+              <span class="state-icon inline-block animate-spin" style="font-size: 1rem;" aria-hidden="true">&#9696;</span>
             }
             {{ auth.loading() ? '注册中...' : '注册并登录' }}
           </button>
         </form>
 
-        <p class="text-center text-sm text-muted" style="margin-top: var(--space-lg);">
+        <p class="text-center text-[0.82rem] text-ink-muted" style="margin-top: var(--space-lg);">
           已有账号？<a routerLink="/login">返回登录</a>
         </p>
       </div>
     </section>
   `,
-  styles: [`
-    .field-error {
-      color: var(--color-danger, #c62828);
-      font-size: 0.8rem;
-      margin-top: var(--space-xs);
-    }
-  `],
 })
 export class RegisterComponent {
   auth = inject(AuthService);

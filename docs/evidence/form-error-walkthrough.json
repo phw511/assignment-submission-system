@@ -3,7 +3,7 @@
   "steps": [
     {
       "scenario": "学生重复提交（真实后端响应，前置并发提交状态 201）",
-      "assignmentId": 30,
+      "assignmentId": 37,
       "expected": 409,
       "status": "409",
       "text": "⚠已经提交过该作业，不可重复提交该作业可能已提交或已截止，请返回详情页查看提交状态"

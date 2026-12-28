@@ -71,7 +71,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
               <span class="error-box-icon" aria-hidden="true">&#9888;</span>
               <div>
                 <div class="font-bold">{{ err.message }}</div>
-                <div class="text-sm mt-sm">{{ err.hint }}</div>
+                <div class="text-[0.82rem] mt-2">{{ err.hint }}</div>
               </div>
             </div>
           }
@@ -84,7 +84,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
                   <span class="badge-dot" aria-hidden="true"></span>
                   {{ mySubmission()?.status === 'graded' ? '已评分' : '已提交' }}
                 </span>
-                <span class="text-muted text-sm">
+                <span class="text-ink-muted text-[0.82rem]">
                   {{ formatDate(mySubmission()?.submitted_at ?? '') }}
                 </span>
               </div>
@@ -97,11 +97,11 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
                 <div style="display: flex; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-md);">
                   <span class="grade-result-score">{{ mySubmission()?.grade }} 分</span>
                   @if (mySubmission()?.feedback) {
-                    <span class="text-muted">— {{ mySubmission()?.feedback }}</span>
+                    <span class="text-ink-muted">— {{ mySubmission()?.feedback }}</span>
                   }
                 </div>
               } @else {
-                <p class="text-muted text-sm" style="margin-top: var(--space-md);">
+                <p class="text-ink-muted text-[0.82rem]" style="margin-top: var(--space-md);">
                   &#8987; 等待教师批改...
                 </p>
               }
@@ -162,15 +162,15 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
                     {{ sub.status === 'graded' ? '已评分' : '待批改' }}
                   </span>
                 </div>
-                <p class="text-muted text-sm" style="margin-bottom: var(--space-sm);">
+                <p class="text-ink-muted text-[0.82rem]" style="margin-bottom: var(--space-sm);">
                   <span aria-hidden="true">&#128197;</span> {{ formatDate(sub.submitted_at) }}
                 </p>
                 <div class="submission-content-box">{{ sub.content }}</div>
                 @if (sub.status === 'graded') {
-                  <div class="grade-result mt-sm">
+                  <div class="grade-result mt-2">
                     <span class="grade-result-score">{{ sub.grade }} 分</span>
                     @if (sub.feedback) {
-                      <span class="text-muted"> — {{ sub.feedback }}</span>
+                      <span class="text-ink-muted"> — {{ sub.feedback }}</span>
                     }
                   </div>
                 }
@@ -198,7 +198,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
                 <span class="error-box-icon" aria-hidden="true">&#9888;</span>
                 <div>
                   <div class="font-bold">{{ err.message }}</div>
-                  <div class="text-sm mt-sm">{{ err.hint }}</div>
+                  <div class="text-[0.82rem] mt-2">{{ err.hint }}</div>
                 </div>
               </div>
             }

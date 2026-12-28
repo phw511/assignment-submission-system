@@ -15,7 +15,7 @@ import { AuthService } from '../../services/auth.service';
         <div class="text-center mb-0" style="margin-bottom: var(--space-xl);">
           <div style="font-size: 2.5rem; margin-bottom: var(--space-sm);" aria-hidden="true">&#128218;</div>
           <h1 id="login-title" style="font-size: 1.4rem; font-weight: 700;">作业提交系统</h1>
-          <p class="text-muted text-sm" style="margin-top: var(--space-xs);">请登录以继续</p>
+          <p class="text-ink-muted text-[0.82rem]" style="margin-top: var(--space-xs);">请登录以继续</p>
         </div>
 
         @if (auth.error()) {
@@ -60,7 +60,7 @@ import { AuthService } from '../../services/auth.service';
             [disabled]="auth.loading()"
           >
             @if (auth.loading()) {
-              <span class="state-icon" style="font-size: 1rem; animation: spin 0.8s linear infinite; display: inline-block;" aria-hidden="true">&#9696;</span>
+              <span class="state-icon inline-block animate-spin" style="font-size: 1rem;" aria-hidden="true">&#9696;</span>
             }
             {{ auth.loading() ? '登录中...' : '登录' }}
           </button>
@@ -72,7 +72,7 @@ import { AuthService } from '../../services/auth.service';
           <div>学生 <code>student</code> / <code>123456</code></div>
         </div>
 
-        <p class="text-center text-sm text-muted" style="margin-top: var(--space-lg);">
+        <p class="text-center text-[0.82rem] text-ink-muted" style="margin-top: var(--space-lg);">
           还没有账号？<a routerLink="/register">注册新账号</a>
         </p>
       </div>

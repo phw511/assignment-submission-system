@@ -1,6 +1,6 @@
 {
   "url": "http://localhost:4200/assignments",
-  "capturedAt": "2026-12-27T07:45:46.864Z",
+  "capturedAt": "2026-12-28T03:30:00.219Z",
   "mechanism": "AssignmentService.state signal: idle → loading → success | empty | error；模板 @switch 渲染四态，@for … @empty 渲染筛选无结果",
   "steps": [
     {
@@ -22,8 +22,8 @@
       "ariaRole": null,
       "isErrorAlert": false,
       "hasRetryButton": false,
-      "renderedCards": 26,
-      "countText": "共 26 项作业"
+      "renderedCards": 28,
+      "countText": "共 28 项作业"
     },
     {
       "scenario": "empty",
@@ -55,8 +55,8 @@
       "ariaRole": null,
       "isErrorAlert": false,
       "hasRetryButton": false,
-      "renderedCards": 26,
-      "countText": "共 26 项作业"
+      "renderedCards": 28,
+      "countText": "共 28 项作业"
     },
     {
       "scenario": "success 筛选无结果（@empty）",
@@ -67,7 +67,7 @@
       "isErrorAlert": false,
       "hasRetryButton": false,
       "renderedCards": 0,
-      "countText": "筛选出 0 / 26 项结果"
+      "countText": "筛选出 0 / 28 项结果"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T10:45:11.512Z",
+  "generated_at": "2026-12-28T03:30:25.008Z",
   "database": "server/data/assignment.db",
   "driver": "sqlite (node:sqlite)",
   "tables": [
@@ -8,8 +8,8 @@
     "users"
   ],
   "counts": {
-    "assignments": 28,
-    "submissions": 10,
+    "assignments": 29,
+    "submissions": 11,
     "users": 6
   },
   "api_field_whitelists": {
@@ -62,8 +62,8 @@
       "name": "SQLite 已有真实数据",
       "expected": "> 0",
       "actual": {
-        "assignments": 28,
-        "submissions": 10,
+        "assignments": 29,
+        "submissions": 11,
         "users": 6
       },
       "passed": true
@@ -151,24 +151,24 @@
     {
       "name": "API Model 与 SQLite 行字段一致",
       "expected": {
-        "id": 36,
-        "title": "持久化验证_1798368285",
-        "description": "脚本自动创建",
-        "deadline": "2027-06-01T23:59:00Z",
+        "id": 37,
+        "title": "表单错误处理验证_1798428608783",
+        "description": "用于验证 409 重复提交冲突提示",
+        "deadline": "2027-01-04T03:30:08.783Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-27T10:44:46.126Z",
-        "updated_at": "2026-12-27T10:44:46.126Z"
+        "created_at": "2026-12-28T03:30:08.794Z",
+        "updated_at": "2026-12-28T03:30:08.794Z"
       },
       "actual": {
-        "id": 36,
-        "title": "持久化验证_1798368285",
-        "description": "脚本自动创建",
-        "deadline": "2027-06-01T23:59:00Z",
+        "id": 37,
+        "title": "表单错误处理验证_1798428608783",
+        "description": "用于验证 409 重复提交冲突提示",
+        "deadline": "2027-01-04T03:30:08.783Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-27T10:44:46.126Z",
-        "updated_at": "2026-12-27T10:44:46.126Z"
+        "created_at": "2026-12-28T03:30:08.794Z",
+        "updated_at": "2026-12-28T03:30:08.794Z"
       },
       "passed": true
     },

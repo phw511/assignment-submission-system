@@ -45,13 +45,13 @@
 | 场景 | 如何制造 | 页面渲染（实测） | 截图 |
 |------|----------|------------------|------|
 | loading | 挂起 GET 请求不返回 | 标题「加载中」，描述「正在获取作业列表...」，`role=status`，卡片 0 | `state-loading.png` |
-| success | 正常放行，后端返回 200 + 非空数组 | 计数「共 22 项作业」，渲染 22 张卡片 | `state-success.png` |
+| success | 正常放行，后端返回 200 + 非空数组 | 计数「共 28 项作业」，渲染 28 张卡片 | `state-success.png` |
 | empty | 拦截并返回 `200 []` | 计数「共 0 项作业」，标题「暂无作业」，描述「点击右上角发布第一份作业」，`role=status` | `state-empty.png` |
 | error | 拦截并返回 `500 {"error":"INTERNAL_ERROR","message":"服务器内部错误"}` | 标题「服务器内部错误」，`role=alert`，出现「重试」按钮 | `state-error.png` |
-| error → 重试成功 | 恢复放行后点击「重试」 | 重新进入 success，渲染 22 张卡片 | — |
-| 筛选无结果（`@empty`） | success 状态下输入「不存在的关键词ZZZ」 | 计数「筛选出 0 / 22 项结果」，标题「未找到匹配的作业」，描述「试试其他关键词」 | `state-filter-empty.png` |
+| error → 重试成功 | 恢复放行后点击「重试」 | 重新进入 success，渲染 28 张卡片 | — |
+| 筛选无结果（`@empty`） | success 状态下输入「不存在的关键词ZZZ」 | 计数「筛选出 0 / 28 项结果」，标题「未找到匹配的作业」，描述「试试其他关键词」 | `state-filter-empty.png` |
 
-数据条数（22）随开发库变化，以 `state-walkthrough.json` 的 `capturedAt` 与数值为准。每个场景的 `shownTitle / ariaRole / hasRetryButton / renderedCards / countText` 均记录在 JSON 中，断言要点：
+数据条数（28）随开发库变化，以 `state-walkthrough.json` 的 `capturedAt` 与数值为准。每个场景的 `shownTitle / ariaRole / hasRetryButton / renderedCards / countText` 均记录在 JSON 中，断言要点：
 
 1. 四态的标题文案互不相同，且同一时刻只渲染其中一种；
 2. loading 与 empty 使用 `role=status`（非打断式播报），error 使用 `role=alert`（立即播报）；

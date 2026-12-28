@@ -23,7 +23,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
           <span class="error-box-icon" aria-hidden="true">&#9888;</span>
           <div>
             <div class="font-bold">{{ err.message }}</div>
-            <div class="text-sm mt-sm">{{ err.hint }}</div>
+            <div class="text-[0.82rem] mt-2">{{ err.hint }}</div>
           </div>
         </div>
       }
@@ -88,7 +88,7 @@ import { mapFormError, type FormErrorInfo } from '../../utils/form-error.util';
             [disabled]="!canSubmit()"
           >
             @if (submitting()) {
-              <span style="animation: spin 0.8s linear infinite; display: inline-block;" aria-hidden="true">&#9696;</span>
+              <span class="inline-block animate-spin" aria-hidden="true">&#9696;</span>
             }
             {{ submitting() ? '发布中...' : '发布作业' }}
           </button>

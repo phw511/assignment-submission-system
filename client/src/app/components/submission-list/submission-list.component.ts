@@ -62,18 +62,18 @@ import type { Submission } from '../../models';
                 </span>
               </div>
 
-              <p class="text-muted text-sm" style="margin: var(--space-sm) 0;">
+              <p class="text-ink-muted text-[0.82rem]" style="margin: var(--space-sm) 0;">
                 &#128197; 提交时间：{{ formatDate(sub.submitted_at) }}
               </p>
 
               <div class="submission-content-box">{{ sub.content }}</div>
 
               @if (sub.status === 'graded') {
-                <div class="grade-result mt-sm">
+                <div class="grade-result mt-2">
                   <div style="display: flex; align-items: baseline; gap: var(--space-sm);">
                     <span class="grade-result-score">{{ sub.grade }} 分</span>
                     @if (sub.feedback) {
-                      <span class="text-muted">{{ sub.feedback }}</span>
+                      <span class="text-ink-muted">{{ sub.feedback }}</span>
                     }
                   </div>
                 </div>
