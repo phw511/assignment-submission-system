@@ -104,7 +104,7 @@ assignment-submission-system/
 | 前端 | Angular | 19+ |
 | 样式 | Tailwind CSS（PostCSS + autoprefixer；语义组件类在 `@layer components` 用 `@apply` 实现） | 3.4 |
 | 后端 | Fastify | 5.x |
-| 运行时 | Node.js | 24 LTS |
+| 运行时 | Node.js | ≥ 22.5（实测 22.23.2；推荐 24 LTS） |
 | 语言 | TypeScript | 5.x |
 | 数据持久化 | SQLite（`server/data/assignment.db`，Node 内置 `node:sqlite`） | - |
 | 可切换后端 | `DB_DRIVER=json`（原 `server/data/*.json`） | - |
