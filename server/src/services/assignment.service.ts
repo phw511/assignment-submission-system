@@ -1,10 +1,38 @@
-import type { Assignment, AssignmentStatus, CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
+import type {
+  Assignment,
+  AssignmentQuery,
+  AssignmentStatus,
+  CreateAssignmentDto,
+  PaginatedResponse,
+  UpdateAssignmentDto,
+} from '@assignment-app/shared';
 import { repositories } from '../repositories/index.js';
 import { Errors } from '../utils/errors.js';
 import type { AuthUser } from '../types.js';
 
+export const DEFAULT_PAGE_SIZE = 10;
+
 export class AssignmentService {
-  async list(filters?: { status?: AssignmentStatus }): Promise<Assignment[]> {
+  /**
+   * 分页 + 关键词 + 排序查询作业列表
+   * 返回统一分页结构 { data, total, page, pageSize }，页码从 1 开始
+   */
+  async list(query: AssignmentQuery = {}): Promise<PaginatedResponse<Assignment>> {
+    const page = Math.max(1, query.page ?? 1);
+    const pageSize = Math.min(50, Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE));
+    const keyword = query.keyword?.trim() || undefined;
+    const { items, total } = await repositories.assignments.findPage({
+      status: query.status,
+      keyword,
+      sort: query.sort ?? 'created_desc',
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    });
+    return { data: items, total, page, pageSize };
+  }
+
+  /** 兼容旧调用：返回全部作业数组（不分页） */
+  async listAll(filters?: { status?: AssignmentStatus }): Promise<Assignment[]> {
     return repositories.assignments.findAll(filters);
   }
 

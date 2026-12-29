@@ -82,3 +82,44 @@ export interface ApiError {
   message: string;
   details?: unknown[];
 }
+
+export type AssignmentSort = 'created_desc' | 'created_asc' | 'deadline_asc' | 'deadline_desc';
+
+export interface AssignmentQuery {
+  status?: AssignmentStatus;
+  keyword?: string;
+  sort?: AssignmentSort;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface DashboardStats {
+  role: UserRole;
+  assignments: {
+    total: number;
+    active: number;
+    closed: number;
+    draft: number;
+    dueSoon: number;
+  };
+  submissions: {
+    total: number;
+    pending: number;
+    graded: number;
+    averageGrade: number | null;
+  };
+  mine?: {
+    submitted: number;
+    pending: number;
+    graded: number;
+    averageGrade: number | null;
+    todo: number;
+  };
+}

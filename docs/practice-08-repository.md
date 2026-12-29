@@ -46,7 +46,7 @@ const assignment = await repositories.assignments.findById(id);
 |---|---|---|
 | 登录 | `POST /api/auth/login` | `repositories.users.findByUsername` + `verifyPassword` |
 | 注册 | `POST /api/auth/register` | `repositories.users.findByUsername`（查重）+ `repositories.users.create`（密码 bcrypt 哈希后入库） |
-| 作业列表 / 详情 | `GET /api/assignments[/:id]` | `repositories.assignments.findAll` / `findById` |
+| 作业列表 / 详情 | `GET /api/assignments[/:id]` | `repositories.assignments.findPage`（分页/关键词/排序）/ `findById`；数据概览 `GET /api/dashboard/stats` 用 `countAssignments` + `submissions.stats/statsByStudent` |
 | 教师发布作业 | `POST /api/assignments` | `repositories.assignments.create` |
 | 学生提交作业 | `POST /api/assignments/:id/submissions` | `repositories.submissions.create`（事务） |
 | 教师评分 | `PUT /api/submissions/:id/grade` | `repositories.submissions.grade`（事务） |

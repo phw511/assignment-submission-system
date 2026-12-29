@@ -31,12 +31,20 @@ export const registerSchema = {
   },
 };
 
-// ===== 作业列表 Query Schema =====
+// ===== 作业列表 Query Schema（status / keyword / sort / page / pageSize）=====
 export const listAssignmentsQuerySchema = {
   querystring: {
     type: 'object',
     properties: {
       status: { type: 'string', enum: ['draft', 'active', 'closed'] },
+      keyword: { type: 'string', maxLength: 100 },
+      sort: {
+        type: 'string',
+        enum: ['created_desc', 'created_asc', 'deadline_asc', 'deadline_desc'],
+        default: 'created_desc',
+      },
+      page: { type: 'integer', minimum: 1, default: 1 },
+      pageSize: { type: 'integer', minimum: 1, maximum: 50, default: 10 },
     },
     additionalProperties: false,
   },

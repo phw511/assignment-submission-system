@@ -75,11 +75,13 @@ content-length: 61
 
 | 要素 | 观察结果 |
 |------|----------|
-| URL | `http://localhost:4200/api/assignments` |
+| URL | `http://localhost:4200/api/assignments?page=1&pageSize=10&sort=created_desc` |
 | Method | `GET` |
 | Status Code | `200 OK` |
 | Content-Type | `application/json; charset=utf-8` |
-| Response 简要内容 | JSON 数组，每个元素是一条作业（`id`、`title`、`description`、`deadline`、`teacher_id`、`status`、`created_at`、`updated_at`）；采集时共 22 条，响应长度 5423 字节（条数随开发库数据变化） |
+| Response 简要内容 | JSON 分页对象 `{ data, total, page, pageSize }`：`data` 为当前页作业数组（每元素含 `id`、`title`、`description`、`deadline`、`teacher_id`、`status`、`created_at`、`updated_at`），采集时 `total = 30`、`page = 1`、`pageSize = 10`（条数随开发库数据变化） |
+
+页面同时发出 `GET /api/dashboard/stats` 获取顶部数据概览（教师 / 学生不同口径），返回 `200` 与统计 JSON。
 
 它和登录请求的区别是：这是一个「取数据」的 GET 请求，没有请求体；请求头里带着上一步拿到的 `Authorization: Bearer <token>`，后端 `auth.plugin.ts` 验证 token 通过后才返回列表；如果没带或带错 token，会得到 `401 缺少认证令牌`，前端就显示错误状态和「重试」按钮。
 

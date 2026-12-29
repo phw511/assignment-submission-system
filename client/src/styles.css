@@ -272,7 +272,63 @@
     @apply absolute left-4 top-1/2 -translate-y-1/2 text-[1rem] text-ink-muted;
   }
   .result-count {
-    @apply -mt-2 mb-4 text-[0.85rem] text-ink-secondary;
+    @apply text-[0.85rem] text-ink-secondary;
+  }
+  /* 列表工具栏：结果计数 + 排序下拉 */
+  .list-toolbar {
+    @apply -mt-2 mb-4 flex flex-col gap-2 tab:flex-row tab:items-center tab:justify-between;
+  }
+  .sort-box {
+    @apply flex items-center gap-2;
+  }
+  .sort-label {
+    @apply text-[0.85rem] text-ink-secondary;
+  }
+  .sort-select {
+    @apply min-h-9 w-auto py-1 pl-3 pr-8 text-[0.85rem];
+  }
+
+  /* ---------- 分页导航 ---------- */
+  .pagination {
+    @apply mt-6 flex items-center justify-center gap-4;
+  }
+  .pagination-info {
+    @apply text-[0.85rem] text-ink-secondary;
+  }
+
+  /* ---------- 数据概览（仪表盘统计卡片） ---------- */
+  .stat-grid {
+    @apply mb-6 grid grid-cols-2 gap-3 desk:grid-cols-4 desk:gap-4;
+  }
+  .stat-card {
+    @apply flex min-w-0 flex-col gap-1 rounded-lg border border-line-light bg-surface-card p-4 shadow-sm;
+  }
+  .stat-label {
+    @apply text-[0.8rem] text-ink-muted;
+  }
+  .stat-value {
+    @apply text-[1.6rem] font-bold leading-tight text-ink;
+  }
+  .stat-value-primary {
+    @apply text-primary;
+  }
+  .stat-value-warning {
+    @apply text-warning;
+  }
+  .stat-value-danger {
+    @apply text-danger;
+  }
+  .stat-value-success {
+    @apply text-success;
+  }
+  .stat-value-default {
+    @apply text-ink;
+  }
+  .stat-hint {
+    @apply truncate text-[0.78rem] text-ink-secondary;
+  }
+  .dashboard-error {
+    @apply mb-4 text-[0.85rem] text-danger;
   }
 
   /* ---------- 提示信息 ---------- */

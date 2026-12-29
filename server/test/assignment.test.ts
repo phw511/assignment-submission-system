@@ -103,8 +103,8 @@ describe('Assignment API - inject 测试', () => {
     assert.equal(body.error, 'VALIDATION_ERROR');
   });
 
-  // ===== 成功场景 2：Query Schema 放行合法 status =====
-  it('✅ GET /api/assignments 合法 status 查询返回 200', async () => {
+  // ===== 成功场景 2：Query Schema 放行合法 status，返回统一分页结构 =====
+  it('✅ GET /api/assignments 合法 status 查询返回 200 + 分页结构', async () => {
     const loginRes = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
@@ -118,9 +118,90 @@ describe('Assignment API - inject 测试', () => {
       headers: { authorization: `Bearer ${token}` },
     });
     assert.equal(res.statusCode, 200);
-    const list = JSON.parse(res.body);
-    assert.ok(Array.isArray(list));
-    assert.ok(list.every((item: { status: string }) => item.status === 'active'));
+    const body = JSON.parse(res.body);
+    assert.ok(Array.isArray(body.data));
+    assert.equal(typeof body.total, 'number');
+    assert.equal(body.page, 1);
+    assert.equal(body.pageSize, 10);
+    assert.ok(body.data.length <= 10);
+    assert.ok(body.data.every((item: { status: string }) => item.status === 'active'));
+  });
+
+  // ===== 分页 / 排序 / 关键词（列表增强） =====
+  async function teacherToken(): Promise<string> {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'teacher', password: '123456' },
+    });
+    return JSON.parse(res.body).token;
+  }
+
+  it('✅ GET /api/assignments 分页：page/pageSize 生效且 total 不变', async () => {
+    const token = await teacherToken();
+    const headers = { authorization: `Bearer ${token}` };
+    const first = JSON.parse((await app.inject({ method: 'GET', url: '/api/assignments?pageSize=5&page=1', headers })).body);
+    const second = JSON.parse((await app.inject({ method: 'GET', url: '/api/assignments?pageSize=5&page=2', headers })).body);
+    assert.equal(first.page, 1);
+    assert.equal(first.pageSize, 5);
+    assert.equal(second.page, 2);
+    assert.equal(first.total, second.total);
+    assert.ok(first.data.length <= 5 && second.data.length <= 5);
+    const firstIds = new Set(first.data.map((a: { id: number }) => a.id));
+    assert.ok(second.data.every((a: { id: number }) => !firstIds.has(a.id)), '第 2 页不应与第 1 页重复');
+  });
+
+  it('✅ GET /api/assignments 排序：deadline_asc 按截止时间升序', async () => {
+    const token = await teacherToken();
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/assignments?sort=deadline_asc&pageSize=50',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 200);
+    const deadlines: string[] = JSON.parse(res.body).data.map((a: { deadline: string }) => a.deadline);
+    const sorted = [...deadlines].sort();
+    assert.deepEqual(deadlines, sorted);
+  });
+
+  it('✅ GET /api/assignments 关键词：只返回标题或描述命中的作业', async () => {
+    const token = await teacherToken();
+    const headers = { authorization: `Bearer ${token}` };
+    const any = JSON.parse((await app.inject({ method: 'GET', url: '/api/assignments?pageSize=1', headers })).body);
+    const sample = any.data[0] ?? { title: '作业' };
+    const keyword = String(sample.title).slice(0, 2);
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/assignments?keyword=${encodeURIComponent(keyword)}&pageSize=50`,
+      headers,
+    });
+    assert.equal(res.statusCode, 200);
+    const body = JSON.parse(res.body);
+    assert.ok(body.total >= 1);
+    assert.ok(body.data.every((a: { title: string; description: string }) =>
+      a.title.toLowerCase().includes(keyword.toLowerCase()) ||
+      a.description.toLowerCase().includes(keyword.toLowerCase())));
+
+    const none = JSON.parse((await app.inject({
+      method: 'GET',
+      url: '/api/assignments?keyword=zzz-not-exist-zzz',
+      headers,
+    })).body);
+    assert.equal(none.total, 0);
+    assert.deepEqual(none.data, []);
+  });
+
+  it('❌ GET /api/assignments page=0 或非法 sort 返回 400', async () => {
+    const token = await teacherToken();
+    const headers = { authorization: `Bearer ${token}` };
+    const badPage = await app.inject({ method: 'GET', url: '/api/assignments?page=0', headers });
+    assert.equal(badPage.statusCode, 400);
+    assert.equal(JSON.parse(badPage.body).error, 'VALIDATION_ERROR');
+
+    const badSort = await app.inject({ method: 'GET', url: '/api/assignments?sort=title_desc', headers });
+    assert.equal(badSort.statusCode, 400);
+    assert.equal(JSON.parse(badSort.body).error, 'VALIDATION_ERROR');
   });
 
   it('teardown', async () => {

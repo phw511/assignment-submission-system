@@ -155,7 +155,7 @@ async function main() {
         body = res.base64Encoded ? Buffer.from(res.body, 'base64').toString('utf8') : res.body;
       } catch { /* 个别请求可能已回收响应体，忽略 */ }
       let responseBody = body ? maskToken(body) : null;
-      // 列表响应体较大：只保留首条示例与总条数，避免把整张作业表写进证据文件
+      // 列表响应体较大：分页结构只保留摘要与首条示例，避免把整张作业表写进证据文件
       if (body && body.length > 400) {
         try {
           const parsed = JSON.parse(body);
@@ -163,6 +163,11 @@ async function main() {
             responseBody = JSON.stringify({
               说明: `响应体为数组，共 ${parsed.length} 条，此处保留第 1 条示例`,
               示例: parsed[0] ?? null,
+            });
+          } else if (parsed && Array.isArray(parsed.data)) {
+            responseBody = JSON.stringify({
+              说明: `响应体为分页结构：共 ${parsed.total} 条，当前第 ${parsed.page} 页，每页 ${parsed.pageSize} 条，本页 ${parsed.data.length} 条，此处保留第 1 条示例`,
+              示例: parsed.data[0] ?? null,
             });
           }
         } catch { /* 非 JSON 则原样保留 */ }

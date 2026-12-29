@@ -91,11 +91,13 @@ record('数据库行确实含 password_hash', true, 'password_hash' in dbUser,
 // ===== 3. 作业与提交 API Model 字段白名单 & DB 一致性 =====
 const list = await api('/api/assignments', { headers: authHeaders });
 record('作业列表 200', 200, list.status, list.status === 200);
-assert(Array.isArray(list.body) && list.body.length > 0, '作业列表非空');
-record('作业响应字段白名单', API_FIELDS.assignment, fieldsOf(list.body[0]),
-  JSON.stringify(fieldsOf(list.body[0])) === JSON.stringify(API_FIELDS.assignment));
+assert(list.body && Array.isArray(list.body.data) && list.body.data.length > 0, '作业列表（分页结构）非空');
+record('列表响应为分页结构', 'data / total / page / pageSize', Object.keys(list.body),
+  ['data', 'total', 'page', 'pageSize'].every((k) => k in list.body));
+record('作业响应字段白名单', API_FIELDS.assignment, fieldsOf(list.body.data[0]),
+  JSON.stringify(fieldsOf(list.body.data[0])) === JSON.stringify(API_FIELDS.assignment));
 
-const sample = list.body[0];
+const sample = list.body.data[0];
 const dbAssignment = db.prepare('SELECT * FROM assignments WHERE id = ?').get(sample.id);
 record('API Model 与 SQLite 行字段一致', sample,
   {

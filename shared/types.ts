@@ -95,6 +95,46 @@ export interface ApiError {
   details?: unknown[];
 }
 
+// ===== 作业列表查询参数（分页 / 排序 / 关键词） =====
+export type AssignmentSort = 'created_desc' | 'created_asc' | 'deadline_asc' | 'deadline_desc';
+
+export interface AssignmentQuery {
+  status?: AssignmentStatus;
+  keyword?: string;
+  sort?: AssignmentSort;
+  page?: number;
+  pageSize?: number;
+}
+
+// ===== 数据概览（仪表盘统计） =====
+export interface DashboardStats {
+  role: UserRole;
+  assignments: {
+    total: number;
+    active: number;
+    closed: number;
+    draft: number;
+    /** 进行中且 7 天内截止的作业数 */
+    dueSoon: number;
+  };
+  submissions: {
+    total: number;
+    pending: number;
+    graded: number;
+    /** 已批改提交的平均分；没有已批改记录时为 null */
+    averageGrade: number | null;
+  };
+  /** 仅学生视角返回：与当前学生有关的提交与待办统计 */
+  mine?: {
+    submitted: number;
+    pending: number;
+    graded: number;
+    averageGrade: number | null;
+    /** 尚未提交的作业数 */
+    todo: number;
+  };
+}
+
 // ===== 通用响应 =====
 export interface PaginatedResponse<T> {
   data: T[];

@@ -16,11 +16,13 @@ assignment-submission-system/
 │   │   ├── routes/          # 路由层（Contract 对齐）
 │   │   │   ├── auth.routes.ts        # POST /api/auth/login、POST /api/auth/register
 │   │   │   ├── assignment.routes.ts  # GET/POST/PUT/DELETE /api/assignments
-│   │   │   └── submission.routes.ts  # POST/GET submissions + PUT grade
+│   │   │   ├── submission.routes.ts  # POST/GET submissions + PUT grade
+│   │   │   └── dashboard.routes.ts   # GET /api/dashboard/stats（数据概览）
 │   │   ├── services/        # 业务逻辑层（权限检查、业务校验）
 │   │   │   ├── auth.service.ts
-│   │   │   ├── assignment.service.ts
-│   │   │   └── submission.service.ts
+│   │   │   ├── assignment.service.ts   # 分页 / 排序 / 关键词查询
+│   │   │   ├── submission.service.ts
+│   │   │   └── dashboard.service.ts    # 按角色汇总统计口径
 │   │   ├── repositories/    # 统一 Repository 层（接口隔离 + SQLite/JSON 可切换）
 │   │   │   ├── interfaces.ts             # 三个仓储接口 + RepositorySet 契约
 │   │   │   ├── index.ts                  # 工厂：DB_DRIVER=sqlite(默认)|json
@@ -38,8 +40,9 @@ assignment-submission-system/
 │   │   └── utils/
 │   │       └── errors.ts    # Errors 工厂：unauthorized / forbidden / notFound / validation / conflict
 │   ├── test/
-│   │   ├── assignment.test.ts  # inject 测试（作业接口：1 成功 + 2 失败场景，含 setup/teardown）
-│   │   └── auth.test.ts        # inject 测试（注册接口：3 成功 + 3 失败场景，独立临时库）
+│   │   ├── assignment.test.ts  # inject 测试（作业接口：创建/分页/排序/关键词/校验失败）
+│   │   ├── dashboard.test.ts   # inject 测试（数据概览：教师 / 学生 / 401）
+│   │   └── auth.test.ts        # inject 测试（注册接口，独立临时库）
 │   ├── .env.example
 │   ├── package.json
 │   └── tsconfig.json
@@ -56,15 +59,17 @@ assignment-submission-system/
 │   │       │   ├── navbar/              # 顶部导航栏
 │   │       │   ├── login/               # 登录页
 │   │       │   ├── register/            # 注册页（角色选择 + 教师邀请码 + 分状态错误）
-│   │       │   ├── assignment-list/     # 作业列表（signal + computed 过滤）
+│   │       │   ├── dashboard/           # 数据概览（统计卡片：教师 / 学生不同口径）
+│   │       │   ├── assignment-list/     # 作业列表（四态 + 防抖检索 + 排序 + 分页）
 │   │       │   ├── assignment-card/     # 作业卡片（signal input）
 │   │       │   ├── assignment-detail/   # 作业详情 + 学生提交 + 教师查看
 │   │       │   ├── assignment-form/     # 发布作业表单（教师）
 │   │       │   └── submission-list/     # 提交列表 + 评分（教师）
 │   │       ├── services/
 │   │       │   ├── auth.service.ts        # signal 状态管理 + localStorage
-│   │       │   ├── assignment.service.ts  # 请求状态机 idle/loading/success/empty/error
-│   │       │   └── submission.service.ts
+│   │       │   ├── assignment.service.ts  # 请求状态机 + 分页/排序/关键词状态（totalPages computed）
+│   │       │   ├── submission.service.ts
+│   │       │   └── dashboard.service.ts   # 数据概览加载
 │   │       ├── models/
 │   │       │   └── index.ts              # 前端模型（与 shared/types.ts 对齐）
 │   │       ├── utils/
@@ -87,7 +92,7 @@ assignment-submission-system/
 
 | 文档 | 内容 |
 |------|------|
-| `docs/api-contract.md` | API Contract v1.2（10 个接口 / 8 份 Schema，含注册接口与 Query Schema） |
+| `docs/api-contract.md` | API Contract v1.3（11 个接口 / 8 份 Schema，含注册接口、列表分页排序查询与数据概览） |
 | `docs/backend-review.md` | 后端 Review 五维度自评清单（Contract / Validation / Architecture / Security / Evidence） |
 | `docs/practice-01-network.md` | 实践 1：登录请求观察报告（五要素、原文、白话解释、DevTools 复现步骤） |
 | `docs/practice-03-filter.md` | 实践 3：关键词过滤 Event → State → Render |
@@ -161,7 +166,7 @@ npm start     # 等价于 npm run build + 启动后端
 |--------|-----|------|------|
 | POST | /api/auth/login | 无需认证 | 登录 |
 | POST | /api/auth/register | 无需认证 | 注册（学生直接注册；教师需邀请码） |
-| GET | /api/assignments | 已登录 | 作业列表 |
+| GET | /api/assignments | 已登录 | 作业列表（分页 / 排序 / 关键词，返回 `{ data, total, page, pageSize }`） |
 | GET | /api/assignments/:id | 已登录 | 作业详情 |
 | POST | /api/assignments | 教师 | 创建作业 |
 | PUT | /api/assignments/:id | 教师 | 修改作业 |
@@ -169,6 +174,7 @@ npm start     # 等价于 npm run build + 启动后端
 | POST | /api/assignments/:id/submissions | 学生 | 提交作业 |
 | GET | /api/assignments/:id/submissions | 已登录 | 提交列表 |
 | PUT | /api/submissions/:id/grade | 教师 | 评分 |
+| GET | /api/dashboard/stats | 已登录 | 数据概览（按角色返回作业 / 提交 / 个人统计） |
 
 ## 功能清单（对齐课程实践任务）
 
@@ -176,11 +182,11 @@ npm start     # 等价于 npm run build + 启动后端
 |------|----------|----------|
 | 实践 1 | Git 仓库 + DevTools 请求观察 | ✅ 仓库已初始化并小步提交；请求观察报告见 `docs/practice-01-network.md`（记录 `docs/evidence/practice-01-network.json`） |
 | 第二章 | 响应式页面 + 可访问性 | ✅ 三视口响应式 + WCAG 2.2 基线与证据，见 `docs/accessibility-review.md` |
-| 实践 3 | 关键词过滤（signal + computed）+ 结果计数 + 无结果提示 | ✅ assignment-list 组件，流程说明见 `docs/practice-03-filter.md` |
+| 实践 3 | 关键词过滤 + 结果计数 + 无结果提示 | ✅ 输入防抖 250ms → 服务端 `keyword` 检索 → `@for … @empty`，流程说明见 `docs/practice-03-filter.md` |
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty 四态 + 三态截图与证据链，见 `docs/practice-04-states.md` |
-| 实践 5 | Component + Signal 拆分 | ✅ 8 个独立组件（含 AssignmentCard），说明见 `docs/practice-05-06-form.md` |
-| 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 3 个 Service + 表单分状态错误处理，列表空状态用 `@for … @empty`，证据见 `docs/practice-05-06-form.md` |
-| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 10 个接口 + 8 份 Schema（Params/Query/Body）+ 11 个 inject 用例（`node --test` 共 15 项，含 4 项 setup/teardown） |
+| 实践 5 | Component + Signal 拆分 | ✅ 9 个独立组件（含 AssignmentCard 与 Dashboard），说明见 `docs/practice-05-06-form.md` |
+| 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 5 个 Service + 表单分状态错误处理，列表空状态用 `@for … @empty`，证据见 `docs/practice-05-06-form.md` |
+| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 11 个接口 + 8 份 Schema（Params/Query/Body）+ 18 个 inject 用例（`node --test` 共 24 项，含 6 项 setup/teardown） |
 | 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
 | 扩展 | 自助注册（角色选择 + 邀请码 + 400/409/403 分状态提示） | ✅ `/register` + 6 个 inject 用例，证据见 `docs/evidence/register-error-403.png` |
 
@@ -206,21 +212,34 @@ Request → Route（Schema 验证 + Auth 插件）
 **前端状态管理（Signal + Computed）：**
 
 - `AuthService`：`currentUser` signal → `isLoggedIn` / `isTeacher` / `isStudent` computed
-- `AssignmentService`：请求状态机 signal（`idle / loading / success / empty / error`），空列表进入 `empty` 而不是伪装成 `success`
-- 组件使用 `@switch` 控制流渲染加载 / 错误 / 空 / 正常四种界面；列表用 `@for … @empty` 呈现「有数据但筛选无结果」
+- `AssignmentService`：请求状态机 signal（`idle / loading / success / empty / error`），空列表进入 `empty` 而不是伪装成 `success`；分页/排序/关键词状态 + `totalPages` computed
+- `DashboardService`：数据概览状态；`DashboardComponent` 用 `computed` 把统计对象派生为 4 张卡片（教师 / 学生不同口径）
+- 组件使用 `@switch` 控制流渲染加载 / 错误 / 空 / 正常四种界面；列表用 `@for … @empty` 呈现「关键词无命中」
 
 ## 运行测试
 
 ```bash
-# 后端 inject 测试（node --test 共 15 项 = 11 个真实用例 + 4 个 setup/teardown；满足实践 7 要求：1 成功 + 2 失败场景）
+# 后端 inject 测试（node --test 共 24 项 = 18 个真实用例 + 6 个 setup/teardown；满足实践 7 要求：1 成功 + 2 失败场景）
+# 提示：assignment.test.ts / dashboard.test.ts 会写入当前 DB_FILE，建议先指向一份开发库副本再跑，避免污染 server/data/assignment.db
 cd server
 npm test
 
-# 测试覆盖（9 个真实用例）：
+# 测试覆盖（18 个真实用例）：
 # 作业接口（server/test/assignment.test.ts）：
 # ✅ 教师登录后创建作业 → 201
 # ❌ 未登录创建作业 → 401 UNAUTHORIZED
 # ❌ 学生创建作业 → 403 FORBIDDEN
+# ❌ 非法 status 查询参数 → 400 VALIDATION_ERROR
+# ✅ 合法 status 查询 → 200 + 分页结构（page=1 / pageSize=10）
+# ✅ 分页：pageSize=5 时第 2 页与第 1 页不重复、total 不变
+# ✅ 排序：sort=deadline_asc 截止时间升序
+# ✅ 关键词：只返回标题或描述命中的作业；无命中 total=0
+# ❌ page=0 或非法 sort → 400 VALIDATION_ERROR
+#
+# 数据概览（server/test/dashboard.test.ts）：
+# ✅ 教师视角：作业 / 提交统计（total = pending + graded），不返回 mine
+# ✅ 学生视角：额外返回 mine（submitted + todo = total）
+# ❌ 未登录 → 401 UNAUTHORIZED
 #
 # 注册接口（server/test/auth.test.ts，使用 DB_FILE 指向临时库，不污染开发数据）：
 # ✅ 学生注册 → 201 + token，响应不含 password_hash
@@ -254,6 +273,14 @@ node client/scripts/state-evidence.mjs
 node client/scripts/network-evidence.mjs
 # 产物见 docs/evidence/practice-01-network.json，说明见 docs/practice-01-network.md
 
+# 数据概览（教师 / 学生视角统计卡片 + GET /api/dashboard/stats 核对）
+node client/scripts/dashboard-evidence.mjs
+# 产物见 docs/evidence/dashboard-teacher.png、dashboard-student.png、dashboard-walkthrough.json
+
+# 分页与排序（翻页、上一页、排序切换与接口返回核对）
+node client/scripts/pagination-evidence.mjs
+# 产物见 docs/evidence/pagination-result.png、pagination-walkthrough.json
+
 # 实践 8 统一 Repository / SQLite / Map to API Model 证据生成
 node server/scripts/repository-evidence.mjs
 # 产物见 docs/evidence/repository-walkthrough.json，说明见 docs/practice-08-repository.md
@@ -275,7 +302,7 @@ node client/scripts/delete-evidence.mjs
 - 本次作业是否使用 AI：使用
 - 主要用于：项目脚手架生成、初始类型定义、测试用例初稿、可访问性与响应式修复建议、证据采集脚本初版
 - 人工 Review 与修改：
-  - 逐条核对 API Contract（v1.2：10 个接口 / 8 份 Schema，入库版本见 `docs/api-contract.md`）、权限模型（角色 + 所有权；修改仅创建者、删除所有教师均可）、错误模型与安全边界（教师注册邀请码、响应不含 password_hash），修正认证钩子与错误处理作用域
+  - 逐条核对 API Contract（v1.3：11 个接口 / 8 份 Schema，入库版本见 `docs/api-contract.md`）、权限模型（角色 + 所有权；修改仅创建者、删除所有教师均可）、错误模型与安全边界（教师注册邀请码、响应不含 password_hash），修正认证钩子与错误处理作用域；分页 / 排序 / 关键词与数据概览的接口口径由人工确定并用 inject 测试与真实浏览器脚本回归
   - 按第二章四类问题清单（Structure / Layout / Accessibility / Maintainability）审查页面，调整对比度色值、断点策略与焦点样式，而非直接套用 AI 给出的样式
   - 用真实浏览器采集三视口截图与键盘 Tab 路径（`docs/evidence/`），核对结果与修复说明一致后才提交
   - 设计统一 Repository 接口与 SQLite 参数化查询/事务，审查 JSON→SQLite 数据迁移与 `sqlite_sequence` 同步，确认 `password_hash` 不随任何 API 响应返回

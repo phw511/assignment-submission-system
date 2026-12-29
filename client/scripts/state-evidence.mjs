@@ -6,7 +6,7 @@
  * 产出：docs/evidence/state-*.png、docs/evidence/state-walkthrough.json
  *
  * 做法：用 CDP 的 Fetch 域拦截浏览器发出的 GET /api/assignments 请求，
- * 分别「挂起（观察 loading）」「返回 []（观察 empty）」「返回 500（观察 error）」
+ * 分别「挂起（观察 loading）」「返回 { data: [], total: 0 }（观察 empty）」「返回 500（观察 error）」
  * 「正常放行（观察 success）」，再在真实页面里读取 DOM 验证界面渲染结果。
  * 这样不改业务代码、不依赖手工断网，四种状态都可重复复现。
  */
@@ -141,7 +141,7 @@ async function main() {
           requestId,
           responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json; charset=utf-8' }],
-          body: b64('[]'),
+          body: b64(JSON.stringify({ data: [], total: 0, page: 1, pageSize: 10 })),
         }).catch(() => {});
         return;
       }
@@ -196,14 +196,14 @@ async function main() {
       mode.held = null;
     }
     await waitFor(cdp, `document.querySelectorAll('#assignment-results article.card').length > 0`);
-    steps.push(await snapshot(cdp, 'success', 'GET /api/assignments 返回 200 + 非空数组'));
+    steps.push(await snapshot(cdp, 'success', 'GET /api/assignments 返回 200 + 分页结构（当前页 10 条）'));
     await screenshot(cdp, 'state-success.png');
 
     // ===== 2. empty：返回 200 + [] =====
     mode.current = 'empty';
     await cdp.send('Page.navigate', { url: BASE + '/assignments' });
     await waitFor(cdp, `(document.querySelector('#assignment-results .state-title')?.textContent ?? '') === '暂无作业'`);
-    steps.push(await snapshot(cdp, 'empty', 'GET /api/assignments 返回 200 + []'));
+    steps.push(await snapshot(cdp, 'empty', 'GET /api/assignments 返回 200 + { data: [], total: 0, page: 1, pageSize: 10 }'));
     await screenshot(cdp, 'state-empty.png');
 
     // ===== 3. error：返回 500 + 统一 Error Model =====
@@ -217,13 +217,13 @@ async function main() {
     mode.current = 'normal';
     await evalJs(cdp, `document.querySelector('#assignment-results .state-box button').click(), true`);
     await waitFor(cdp, `document.querySelectorAll('#assignment-results article.card').length > 0`);
-    steps.push(await snapshot(cdp, 'error→重试成功', '点击重试按钮，GET /api/assignments 返回 200 + 非空数组'));
+    steps.push(await snapshot(cdp, 'error→重试成功', '点击重试按钮，GET /api/assignments 返回 200 + 分页结构'));
 
     // ===== 4. success 下筛选无结果：@for ... @empty 渲染 =====
     await evalJs(cdp, `(() => { const i = document.querySelector('#assignment-search'); i.focus(); i.select(); return true; })()`);
     await cdp.send('Input.insertText', { text: '不存在的关键词ZZZ' });
     await waitFor(cdp, `(document.querySelector('#assignment-results .state-title')?.textContent ?? '') === '未找到匹配的作业'`);
-    steps.push(await snapshot(cdp, 'success 筛选无结果（@empty）', '关键词「不存在的关键词ZZZ」过滤后为空'));
+    steps.push(await snapshot(cdp, 'success 筛选无结果（@empty）', '关键词「不存在的关键词ZZZ」服务端检索 total=0，@for … @empty 渲染'));
     await screenshot(cdp, 'state-filter-empty.png');
 
     writeFileSync(join(OUT, 'state-walkthrough.json'), JSON.stringify({

@@ -1,13 +1,18 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, OnDestroy, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AssignmentService } from '../../services/assignment.service';
 import { AuthService } from '../../services/auth.service';
 import { AssignmentCardComponent } from '../assignment-card/assignment-card.component';
+import { DashboardComponent } from '../dashboard/dashboard.component';
+import type { AssignmentSort } from '../../models';
+
+/** 输入停止后等待多久再发起检索（毫秒） */
+const SEARCH_DEBOUNCE_MS = 250;
 
 @Component({
   selector: 'app-assignment-list',
   standalone: true,
-  imports: [RouterLink, AssignmentCardComponent],
+  imports: [RouterLink, AssignmentCardComponent, DashboardComponent],
   template: `
     <!-- 页面头部 -->
     <div class="page-header">
@@ -21,6 +26,9 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
         </a>
       }
     </div>
+
+    <!-- 数据概览：教师 / 学生不同口径 -->
+    <app-dashboard />
 
     <!-- 搜索框：遵循 WCAG 2.2 Labels or Instructions -->
     <div class="search-box">
@@ -36,15 +44,32 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
       />
     </div>
 
-    @if (service.state() === 'success' || service.state() === 'empty') {
-      <p class="result-count" role="status" aria-live="polite">
-        @if (keyword().trim()) {
-          筛选出 {{ filteredAssignments().length }} / {{ service.assignments().length }} 项结果
-        } @else {
-          共 {{ service.assignments().length }} 项作业
-        }
-      </p>
-    }
+    <!-- 结果计数 + 排序 -->
+    <div class="list-toolbar">
+      @if (service.state() === 'success' || service.state() === 'empty') {
+        <p class="result-count" role="status" aria-live="polite">
+          @if (service.keyword().trim()) {
+            筛选出 {{ service.total() }} 项作业
+          } @else {
+            共 {{ service.total() }} 项作业
+          }
+        </p>
+      }
+      <div class="sort-box">
+        <label class="sort-label" for="assignment-sort">排序</label>
+        <select
+          id="assignment-sort"
+          class="form-control sort-select"
+          [value]="service.sort()"
+          (change)="onSort($event)"
+        >
+          <option value="created_desc">最新发布</option>
+          <option value="created_asc">最早发布</option>
+          <option value="deadline_asc">截止时间最近</option>
+          <option value="deadline_desc">截止时间最远</option>
+        </select>
+      </div>
+    </div>
 
     <!-- 四种请求状态的界面表达：loading / success / empty / error -->
     <section id="assignment-results" aria-label="作业列表">
@@ -76,8 +101,8 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
           </div>
         }
         @case ('success') {
-          <!-- @for 渲染列表，@empty 呈现「有数据但筛选无结果」 -->
-          @for (item of filteredAssignments(); track item.id) {
+          <!-- @for 渲染当前页，@empty 呈现「有数据但关键词无命中」 -->
+          @for (item of service.assignments(); track item.id) {
             <app-assignment-card [assignment]="item" />
           } @empty {
             <div class="state-box" role="status" aria-live="polite">
@@ -89,37 +114,72 @@ import { AssignmentCardComponent } from '../assignment-card/assignment-card.comp
         }
       }
     </section>
+
+    <!-- 分页导航：仅当结果多于 1 页时显示 -->
+    @if (service.state() === 'success' && service.totalPages() > 1) {
+      <nav class="pagination" aria-label="分页导航">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="service.page() <= 1"
+          (click)="goPage(service.page() - 1)"
+        >
+          ← 上一页
+        </button>
+        <span class="pagination-info" role="status" aria-live="polite">
+          第 {{ service.page() }} / {{ service.totalPages() }} 页
+        </span>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="service.page() >= service.totalPages()"
+          (click)="goPage(service.page() + 1)"
+        >
+          下一页 →
+        </button>
+      </nav>
+    }
   `,
 })
-export class AssignmentListComponent implements OnInit {
+export class AssignmentListComponent implements OnInit, OnDestroy {
   service = inject(AssignmentService);
   auth = inject(AuthService);
 
-  // computed - 关键词过滤（满足实践 5 要求）
+  /** 输入框的即时值（防抖前的显示值）；实际检索由 service.keyword() 驱动 */
   private _keyword = signal('');
   readonly keyword = this._keyword.asReadonly();
-
-  filteredAssignments = computed(() => {
-    const kw = this._keyword().toLowerCase().trim();
-    const list = this.service.assignments();
-    if (!kw) return list;
-    return list.filter(
-      (a) =>
-        a.title.toLowerCase().includes(kw) ||
-        a.description.toLowerCase().includes(kw),
-    );
-  });
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit() {
-    this.load();
+    this.service.load({ page: 1 });
+  }
+
+  ngOnDestroy() {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
   }
 
   load() {
     this.service.load();
   }
 
+  /** 关键词检索：输入防抖 250ms 后回到第 1 页重新查询 */
   onSearch(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this._keyword.set(value);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.searchTimer = null;
+      this.service.load({ page: 1, keyword: value });
+    }, SEARCH_DEBOUNCE_MS);
+  }
+
+  onSort(event: Event) {
+    const sort = (event.target as HTMLSelectElement).value as AssignmentSort;
+    this.service.load({ page: 1, sort });
+  }
+
+  goPage(page: number) {
+    if (page < 1 || page > this.service.totalPages()) return;
+    this.service.load({ page });
   }
 }

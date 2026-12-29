@@ -1,5 +1,6 @@
 import type {
   Assignment,
+  AssignmentSort,
   AssignmentStatus,
   CreateAssignmentDto,
   CreateSubmissionDto,
@@ -33,12 +34,54 @@ export interface IUserRepository {
   verifyPassword(user: UserRow, password: string): Promise<boolean>;
 }
 
+/** 作业分页查询条件（仓储层只负责 limit/offset，页码换算由 Service 完成） */
+export interface AssignmentPageQuery {
+  status?: AssignmentStatus;
+  teacher_id?: number;
+  /** 标题或描述包含该关键词（仓储内部做转义与不区分大小写处理） */
+  keyword?: string;
+  sort?: AssignmentSort;
+  limit: number;
+  offset: number;
+}
+
+/** 作业状态统计 */
+export interface AssignmentCounts {
+  total: number;
+  active: number;
+  closed: number;
+  draft: number;
+  /** 进行中且 deadline ∈ [now, soonBefore] 的作业数 */
+  dueSoon: number;
+}
+
+/** 提交统计（教师视角 / 全量） */
+export interface SubmissionCounts {
+  total: number;
+  pending: number;
+  graded: number;
+  averageGrade: number | null;
+}
+
+/** 单个学生的提交统计（学生视角） */
+export interface StudentSubmissionCounts {
+  /** 已提交过的作业数（按 assignment 去重） */
+  submitted: number;
+  pending: number;
+  graded: number;
+  averageGrade: number | null;
+}
+
 export interface IAssignmentRepository {
   create(data: CreateAssignmentDto & { teacher_id: number }): Promise<Assignment>;
   findAll(filters?: {
     status?: AssignmentStatus;
     teacher_id?: number;
   }): Promise<Assignment[]>;
+  /** 分页 + 关键词 + 排序查询，返回当前页数据与满足条件的总条数 */
+  findPage(query: AssignmentPageQuery): Promise<{ items: Assignment[]; total: number }>;
+  /** 作业数量统计：按状态计数 + 7 天内截止数量 */
+  countAssignments(nowIso: string, soonBeforeIso: string): Promise<AssignmentCounts>;
   findById(id: number): Promise<Assignment | null>;
   update(id: number, data: UpdateAssignmentDto): Promise<Assignment | null>;
   delete(id: number): Promise<boolean>;
@@ -55,6 +98,8 @@ export interface ISubmissionRepository {
   findById(id: number): Promise<Submission | null>;
   grade(id: number, data: GradeSubmissionDto): Promise<Submission | null>;
   hasSubmitted(studentId: number, assignmentId: number): Promise<boolean>;
+  stats(): Promise<SubmissionCounts>;
+  statsByStudent(studentId: number): Promise<StudentSubmissionCounts>;
 }
 
 /** 统一仓储集合：服务层通过它访问数据，driver 由 DB_DRIVER 环境变量决定 */

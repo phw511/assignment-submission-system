@@ -1,0 +1,106 @@
+{
+  "url": "http://localhost:4200/assignments",
+  "capturedAt": "2026-12-29T17:09:21.331Z",
+  "note": "GET /api/dashboard/stats 按登录角色返回不同统计口径；界面由 DashboardComponent 的 computed 派生为 4 张 stat-card",
+  "results": [
+    {
+      "role": "teacher",
+      "screenshot": "dashboard-teacher.png",
+      "cards": [
+        {
+          "key": "assignments-total",
+          "label": "作业总数",
+          "value": "30",
+          "hint": "进行中 30 · 已关闭 0"
+        },
+        {
+          "key": "due-soon",
+          "label": "7 天内截止",
+          "value": "24",
+          "hint": "进行中且临近截止的作业"
+        },
+        {
+          "key": "submissions-pending",
+          "label": "待批改提交",
+          "value": "5",
+          "hint": "共收到 11 份提交"
+        },
+        {
+          "key": "average-grade",
+          "label": "提交平均分",
+          "value": "88.0",
+          "hint": "已批改 6 份"
+        }
+      ],
+      "api": {
+        "role": "teacher",
+        "assignments": {
+          "total": 30,
+          "active": 30,
+          "closed": 0,
+          "draft": 0,
+          "dueSoon": 24
+        },
+        "submissions": {
+          "total": 11,
+          "pending": 5,
+          "graded": 6,
+          "averageGrade": 88
+        }
+      }
+    },
+    {
+      "role": "student",
+      "screenshot": "dashboard-student.png",
+      "cards": [
+        {
+          "key": "assignments-total",
+          "label": "作业总数",
+          "value": "30",
+          "hint": "进行中 30 · 已关闭 0"
+        },
+        {
+          "key": "my-todo",
+          "label": "待提交作业",
+          "value": "19",
+          "hint": "已提交 11 项"
+        },
+        {
+          "key": "my-pending",
+          "label": "待批改",
+          "value": "5",
+          "hint": "已批改 6 份"
+        },
+        {
+          "key": "my-average",
+          "label": "我的平均分",
+          "value": "88.0",
+          "hint": "已批改提交的平均成绩"
+        }
+      ],
+      "api": {
+        "role": "student",
+        "assignments": {
+          "total": 30,
+          "active": 30,
+          "closed": 0,
+          "draft": 0,
+          "dueSoon": 24
+        },
+        "submissions": {
+          "total": 11,
+          "pending": 5,
+          "graded": 6,
+          "averageGrade": 88
+        },
+        "mine": {
+          "submitted": 11,
+          "pending": 5,
+          "graded": 6,
+          "averageGrade": 88,
+          "todo": 19
+        }
+      }
+    }
+  ]
+}

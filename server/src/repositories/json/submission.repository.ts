@@ -1,7 +1,13 @@
 import type { Submission, CreateSubmissionDto, GradeSubmissionDto } from '@assignment-app/shared';
 import { loadState, saveState } from '../../utils/storage.util.js';
 import { mapSubmissionRowToApi, type SubmissionDbRow } from '../../mappers/api.model.js';
-import type { ISubmissionRepository } from '../interfaces.js';
+import type { ISubmissionRepository, StudentSubmissionCounts, SubmissionCounts } from '../interfaces.js';
+
+function average(rows: SubmissionDbRow[]): number | null {
+  const grades = rows.map((s) => s.grade).filter((g): g is number => typeof g === 'number');
+  if (grades.length === 0) return null;
+  return Math.round((grades.reduce((sum, g) => sum + g, 0) / grades.length) * 100) / 100;
+}
 
 /**
  * 提交仓储 - JSON 文件实现（可切换后端，DB_DRIVER=json）
@@ -90,5 +96,27 @@ export class JsonSubmissionRepository implements ISubmissionRepository {
 
   async hasSubmitted(studentId: number, assignmentId: number): Promise<boolean> {
     return (await this.findByStudentAndAssignment(studentId, assignmentId)) !== null;
+  }
+
+  async stats(): Promise<SubmissionCounts> {
+    const all = Array.from(this.submissions.values());
+    const graded = all.filter((s) => s.status === 'graded');
+    return {
+      total: all.length,
+      pending: all.filter((s) => s.status === 'pending').length,
+      graded: graded.length,
+      averageGrade: average(graded),
+    };
+  }
+
+  async statsByStudent(studentId: number): Promise<StudentSubmissionCounts> {
+    const mine = Array.from(this.submissions.values()).filter((s) => s.student_id === studentId);
+    const graded = mine.filter((s) => s.status === 'graded');
+    return {
+      submitted: new Set(mine.map((s) => s.assignment_id)).size,
+      pending: mine.filter((s) => s.status === 'pending').length,
+      graded: graded.length,
+      averageGrade: average(graded),
+    };
   }
 }

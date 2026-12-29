@@ -2,7 +2,13 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { CreateSubmissionDto, GradeSubmissionDto, Submission } from '@assignment-app/shared';
 import { mapSubmissionRowToApi, type SubmissionDbRow } from '../../mappers/api.model.js';
 import { transaction } from '../database.js';
-import type { ISubmissionRepository } from '../interfaces.js';
+import type { ISubmissionRepository, StudentSubmissionCounts, SubmissionCounts } from '../interfaces.js';
+
+/** 平均分保留两位小数；没有已批改记录时返回 null */
+function roundAverage(value: number | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  return Math.round(Number(value) * 100) / 100;
+}
 
 /** 提交仓储 - SQLite 实现（参数化查询 + 事务 + Map to API Model） */
 export class SqliteSubmissionRepository implements ISubmissionRepository {
@@ -62,5 +68,37 @@ export class SqliteSubmissionRepository implements ISubmissionRepository {
       'SELECT 1 AS ok FROM submissions WHERE student_id = ? AND assignment_id = ?',
     ).get(studentId, assignmentId);
     return row !== undefined;
+  }
+
+  async stats(): Promise<SubmissionCounts> {
+    const row = this.db.prepare(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending,
+              COALESCE(SUM(CASE WHEN status = 'graded' THEN 1 ELSE 0 END), 0) AS graded,
+              AVG(CASE WHEN status = 'graded' THEN grade END) AS avg
+       FROM submissions`,
+    ).get() as { total: number; pending: number; graded: number; avg: number | null };
+    return {
+      total: Number(row.total),
+      pending: Number(row.pending),
+      graded: Number(row.graded),
+      averageGrade: roundAverage(row.avg),
+    };
+  }
+
+  async statsByStudent(studentId: number): Promise<StudentSubmissionCounts> {
+    const row = this.db.prepare(
+      `SELECT COUNT(DISTINCT assignment_id) AS submitted,
+              COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending,
+              COALESCE(SUM(CASE WHEN status = 'graded' THEN 1 ELSE 0 END), 0) AS graded,
+              AVG(CASE WHEN status = 'graded' THEN grade END) AS avg
+       FROM submissions WHERE student_id = ?`,
+    ).get(studentId) as { submitted: number; pending: number; graded: number; avg: number | null };
+    return {
+      submitted: Number(row.submitted),
+      pending: Number(row.pending),
+      graded: Number(row.graded),
+      averageGrade: roundAverage(row.avg),
+    };
   }
 }

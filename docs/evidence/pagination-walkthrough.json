@@ -1,0 +1,141 @@
+{
+  "url": "http://localhost:4200/assignments",
+  "capturedAt": "2026-12-29T17:10:08.873Z",
+  "mechanism": "GET /api/assignments?page=&pageSize=&sort= → AssignmentService.totalPages computed → 模板页码与禁用态；排序/翻页/搜索均从第 1 页重新查询",
+  "steps": [
+    {
+      "phase": "初始加载（第 1 页，默认最新发布）",
+      "countText": "共 30 项作业",
+      "pageInfo": "第 1 / 3 页",
+      "cards": 10,
+      "sort": "created_desc",
+      "titles": [
+        "Web 大作业",
+        "表单错误处理验证_1798428608783",
+        "持久化验证_1798368285",
+        "Web 大作业",
+        "Web 大作业",
+        "表单错误处理验证_1798357445050",
+        "持久化验证_1798357395",
+        "Web 大作业",
+        "Web 大作业",
+        "Web 大作业"
+      ],
+      "links": [
+        "/assignments/39",
+        "/assignments/37",
+        "/assignments/36",
+        "/assignments/35",
+        "/assignments/34",
+        "/assignments/30",
+        "/assignments/29",
+        "/assignments/28",
+        "/assignments/27",
+        "/assignments/26"
+      ],
+      "prevDisabled": true,
+      "nextDisabled": false
+    },
+    {
+      "phase": "点击「下一页」",
+      "countText": "共 30 项作业",
+      "pageInfo": "第 2 / 3 页",
+      "cards": 10,
+      "sort": "created_desc",
+      "titles": [
+        "Web 大作业",
+        "Web 大作业",
+        "Web 大作业",
+        "Web 大作业",
+        "Web 大作业",
+        "持久化验证_1798037224",
+        "Web 大作业",
+        "Web 大作业",
+        "表单错误处理验证_1798036049187",
+        "表单错误处理验证_1798036033197"
+      ],
+      "links": [
+        "/assignments/25",
+        "/assignments/24",
+        "/assignments/23",
+        "/assignments/21",
+        "/assignments/20",
+        "/assignments/16",
+        "/assignments/15",
+        "/assignments/14",
+        "/assignments/13",
+        "/assignments/12"
+      ],
+      "prevDisabled": false,
+      "nextDisabled": false
+    },
+    {
+      "phase": "点击「上一页」返回第 1 页",
+      "countText": "共 30 项作业",
+      "pageInfo": "第 1 / 3 页",
+      "cards": 10,
+      "sort": "created_desc",
+      "titles": [
+        "Web 大作业",
+        "表单错误处理验证_1798428608783",
+        "持久化验证_1798368285",
+        "Web 大作业",
+        "Web 大作业",
+        "表单错误处理验证_1798357445050",
+        "持久化验证_1798357395",
+        "Web 大作业",
+        "Web 大作业",
+        "Web 大作业"
+      ],
+      "links": [
+        "/assignments/39",
+        "/assignments/37",
+        "/assignments/36",
+        "/assignments/35",
+        "/assignments/34",
+        "/assignments/30",
+        "/assignments/29",
+        "/assignments/28",
+        "/assignments/27",
+        "/assignments/26"
+      ],
+      "prevDisabled": true,
+      "nextDisabled": false
+    },
+    {
+      "phase": "排序切换为「截止时间最近」",
+      "countText": "共 30 项作业",
+      "pageInfo": "第 1 / 3 页",
+      "cards": 10,
+      "sort": "deadline_asc",
+      "titles": [
+        "表单错误处理验证_1798035895091",
+        "表单错误处理验证_1798035908450",
+        "表单错误处理验证_1798035931019",
+        "表单错误处理验证_1798035958659",
+        "表单错误处理验证_1798035968586",
+        "表单错误处理验证_1798035990137",
+        "表单错误处理验证_1798036018412",
+        "表单错误处理验证_1798036033197",
+        "表单错误处理验证_1798036049187",
+        "Web 大作业"
+      ],
+      "links": [
+        "/assignments/5",
+        "/assignments/6",
+        "/assignments/7",
+        "/assignments/8",
+        "/assignments/9",
+        "/assignments/10",
+        "/assignments/11",
+        "/assignments/12",
+        "/assignments/13",
+        "/assignments/14"
+      ],
+      "prevDisabled": true,
+      "nextDisabled": false,
+      "apiFirstTitle": "表单错误处理验证_1798035895091",
+      "apiFirstLink": "/assignments/5"
+    }
+  ]
+}

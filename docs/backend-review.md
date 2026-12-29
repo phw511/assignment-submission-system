@@ -2,17 +2,17 @@
 
 > 依据《Web 应用技术》第六章 PPT「后端 Review 五维度」整理：
 > **Contract / Validation / Architecture / Security / Evidence**，五项均留下可检查证据。
-> 核对日期：2026-12-27　|　对应 API Contract：v1.2（`docs/api-contract.md`）　|　代码版本：`git log --oneline`
+> 核对日期：2026-12-30　|　对应 API Contract：v1.3（`docs/api-contract.md`）　|　代码版本：`git log --oneline`
 
 ## 总览
 
 | 维度 | PPT 检查点 | 结论 | 主要证据 |
 |------|-----------|------|----------|
-| Contract | Method / URI / Status / Response 是否符合设计 | ✅ 通过 | `docs/api-contract.md` 10 接口全量定义 + 状态码矩阵 |
-| Validation | 非法输入是否在 Handler 前被拒绝 | ✅ 通过 | 8 份 Schema（Params/Query/Body）+ 15 项 inject |
+| Contract | Method / URI / Status / Response 是否符合设计 | ✅ 通过 | `docs/api-contract.md` 11 接口全量定义 + 状态码矩阵 |
+| Validation | 非法输入是否在 Handler 前被拒绝 | ✅ 通过 | 8 份 Schema（Params/Query/Body）+ 24 项 inject |
 | Architecture | 业务在 Service，数据访问在 Repository | ✅ 通过 | 三层目录 + `interfaces.ts` + `mappers/api.model.ts` |
 | Security | 参数化查询、错误隐藏、日志脱敏 | ✅ 通过 | `database.ts`、`error.plugin.ts`、`server.ts` redact + 18/18 证据 |
-| Evidence | 正常与错误路径测试、Network 与日志证据 | ✅ 通过 | 15 项 inject、12/12 持久化、18/18 仓储、6 个浏览器脚本 |
+| Evidence | 正常与错误路径测试、Network 与日志证据 | ✅ 通过 | 24 项 inject、12/12 持久化、18/18 仓储、8 个浏览器脚本 |
 
 ---
 
@@ -22,11 +22,11 @@
 
 | 检查项 | 实现位置 | 核对结果 |
 |--------|----------|----------|
-| 接口清单（10 个） | `server/src/routes/{auth,assignment,submission}.routes.ts` | 与 `docs/api-contract.md` 第四章 4.1–4.10 一一对应；接口数量超出课程「至少 6 个」 |
+| 接口清单（11 个） | `server/src/routes/{auth,assignment,submission,dashboard}.routes.ts` | 与 `docs/api-contract.md` 第四章 4.1–4.11 一一对应；接口数量超出课程「至少 6 个」 |
 | 成功状态码 | 各路由 `reply.status(...)` | 登录 200、列表/详情 200、创建 201、删除 204、评分 200，与契约一致 |
 | 错误状态码 | `server/src/utils/errors.ts` + `plugins/error.plugin.ts` | 400 / 401 / 403 / 404 / 409 / 500 全部映射到统一 Error Model `{ error, message, details? }` |
 | 响应结构 | `server/src/mappers/api.model.ts` | 按字段白名单输出，不直接返回数据库行；契约 3.1–3.3 与之一致 |
-| 契约文档版本 | `docs/api-contract.md` v1.2 | 含 Method、URI、Auth、参数表、成功/错误响应、状态码矩阵、8 份 Schema、AI Review 说明 |
+| 契约文档版本 | `docs/api-contract.md` v1.3 | 含 Method、URI、Auth、参数表、成功/错误响应、状态码矩阵、8 份 Schema、AI Review 说明；v1.3 新增列表分页/排序/关键词与数据概览接口 |
 
 **可检查证据**：`docs/api-contract.md` 第六章「状态码与错误码对照表」逐接口列出 9 种状态码分布；`docs/evidence/practice-01-network.json` 记录真实 HTTP 报文的 Method / Status / Content-Type / Response。
 
@@ -42,7 +42,7 @@
 |------|--------|----------|
 | Body | `loginSchema`、`registerSchema`、`createAssignmentSchema`、`updateAssignmentSchema`、`createSubmissionSchema`、`gradeSubmissionSchema` | 6 个写接口 |
 | Params | `idParamSchema`（正整数） | 全部 `:id` 路由 |
-| Query | `listAssignmentsQuerySchema`（`status` 枚举 + `additionalProperties: false`） | `GET /api/assignments` |
+| Query | `listAssignmentsQuerySchema`（`status` / `sort` 枚举、`keyword` ≤100、`page` ≥1、`pageSize` 1–50 + `additionalProperties: false`） | `GET /api/assignments` |
 
 **Service 层（业务规则，需查询数据库或当前时间）**：
 - 截止时间必须为未来时间（`assignment.service.ts`）
@@ -102,7 +102,7 @@ Route（路由 + Schema + preHandler 认证）
 
 | 证据类型 | 命令 | 结果 | 产物 |
 |----------|------|------|------|
-| inject API 测试 | `cd server && npm test` | **15/15 PASS**（11 个真实用例 + 4 个 setup/teardown；含 Param/Query/Body 非法输入、401/403/404/409、注册成功与失败） | `server/test/assignment.test.ts`、`server/test/auth.test.ts` |
+| inject API 测试 | `cd server && npm test` | **24/24 PASS**（18 个真实用例 + 6 个 setup/teardown；含 Param/Query/Body 非法输入、分页/排序/关键词、数据概览角色口径、401/403/404/409、注册成功与失败） | `server/test/assignment.test.ts`、`server/test/dashboard.test.ts`、`server/test/auth.test.ts` |
 | 持久化重启验证 | `npm run test:persistence` | **12/12 PASS**（创建数据 → tsx watch 重启 → `created_at`、评分、反馈完整恢复） | `server/scripts/persistence-test.sh` |
 | 仓储与映射证据 | `node server/scripts/repository-evidence.mjs` | **18/18 PASS**（表结构、外键、唯一约束、字段白名单、SQL 注入拦截） | `docs/evidence/repository-walkthrough.json` |
 | Network 请求证据 | `node client/scripts/network-evidence.mjs` | 真实浏览器采集登录与列表请求五要素，密码/token 已脱敏 | `docs/evidence/practice-01-network.json`、`practice-01-devtools.png`、`docs/practice-01-network.md` |

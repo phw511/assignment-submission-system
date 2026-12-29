@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T03:30:25.008Z",
+  "generated_at": "2026-12-29T17:09:00.214Z",
   "database": "server/data/assignment.db",
   "driver": "sqlite (node:sqlite)",
   "tables": [
@@ -8,7 +8,7 @@
     "users"
   ],
   "counts": {
-    "assignments": 29,
+    "assignments": 30,
     "submissions": 11,
     "users": 6
   },
@@ -62,7 +62,7 @@
       "name": "SQLite 已有真实数据",
       "expected": "> 0",
       "actual": {
-        "assignments": 29,
+        "assignments": 30,
         "submissions": 11,
         "users": 6
       },
@@ -125,6 +125,17 @@
       "passed": true
     },
     {
+      "name": "列表响应为分页结构",
+      "expected": "data / total / page / pageSize",
+      "actual": [
+        "data",
+        "total",
+        "page",
+        "pageSize"
+      ],
+      "passed": true
+    },
+    {
       "name": "作业响应字段白名单",
       "expected": [
         "created_at",
@@ -151,24 +162,24 @@
     {
       "name": "API Model 与 SQLite 行字段一致",
       "expected": {
-        "id": 37,
-        "title": "表单错误处理验证_1798428608783",
-        "description": "用于验证 409 重复提交冲突提示",
-        "deadline": "2027-01-04T03:30:08.783Z",
+        "id": 39,
+        "title": "Web 大作业",
+        "description": "完成一个作业提交系统",
+        "deadline": "2027-01-05T16:38:19.491Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-28T03:30:08.794Z",
-        "updated_at": "2026-12-28T03:30:08.794Z"
+        "created_at": "2026-12-29T16:38:19.494Z",
+        "updated_at": "2026-12-29T16:38:19.494Z"
       },
       "actual": {
-        "id": 37,
-        "title": "表单错误处理验证_1798428608783",
-        "description": "用于验证 409 重复提交冲突提示",
-        "deadline": "2027-01-04T03:30:08.783Z",
+        "id": 39,
+        "title": "Web 大作业",
+        "description": "完成一个作业提交系统",
+        "deadline": "2027-01-05T16:38:19.491Z",
         "teacher_id": 1,
         "status": "active",
-        "created_at": "2026-12-28T03:30:08.794Z",
-        "updated_at": "2026-12-28T03:30:08.794Z"
+        "created_at": "2026-12-29T16:38:19.494Z",
+        "updated_at": "2026-12-29T16:38:19.494Z"
       },
       "passed": true
     },
@@ -176,32 +187,6 @@
       "name": "提交列表 200",
       "expected": 200,
       "actual": 200,
-      "passed": true
-    },
-    {
-      "name": "提交响应字段白名单",
-      "expected": [
-        "assignment_id",
-        "content",
-        "feedback",
-        "grade",
-        "graded_at",
-        "id",
-        "status",
-        "student_id",
-        "submitted_at"
-      ],
-      "actual": [
-        "assignment_id",
-        "content",
-        "feedback",
-        "grade",
-        "graded_at",
-        "id",
-        "status",
-        "student_id",
-        "submitted_at"
-      ],
       "passed": true
     },
     {

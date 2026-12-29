@@ -102,7 +102,8 @@ async function typeKeyword(cdp, text) {
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
   }
-  await sleep(200);
+  // 关键词检索走服务端：输入防抖 250ms + 一次 HTTP 往返，等待结果稳定
+  await sleep(700);
 }
 
 async function main() {
@@ -153,7 +154,7 @@ async function main() {
 
     writeFileSync(join(OUT, 'filter-walkthrough.json'), JSON.stringify({
       url: BASE + '/assignments',
-      mechanism: 'Event(input) -> State(_keyword signal) -> Render(computed filteredAssignments + @for)',
+      mechanism: 'Event(input) -> State(_keyword signal) -> 防抖 250ms -> GET /api/assignments?keyword=...（服务端检索）-> Render(@for / @empty)',
       steps,
     }, null, 2));
     for (const s of steps) {

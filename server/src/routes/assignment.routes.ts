@@ -7,20 +7,21 @@ import {
   idParamSchema,
   listAssignmentsQuerySchema,
 } from '../schemas/index.js';
-import type { CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
+import type { AssignmentQuery, CreateAssignmentDto, UpdateAssignmentDto } from '@assignment-app/shared';
 import type { AuthUser } from '../types.js';
 
 export async function assignmentRoutes(
   app: FastifyInstance,
   _opts: FastifyPluginOptions,
 ) {
-  // GET /api/assignments - 获取作业列表（需登录）
+  // GET /api/assignments - 分页获取作业列表（需登录）
+  // 支持 ?status=&keyword=&sort=&page=&pageSize=，返回 { data, total, page, pageSize }
   app.get('/assignments', {
     schema: listAssignmentsQuerySchema,
     preHandler: [authenticate],
   }, async (req) => {
-    const { status } = req.query as { status?: 'draft' | 'active' | 'closed' };
-    return assignmentService.list(status ? { status } : undefined);
+    const query = req.query as AssignmentQuery;
+    return assignmentService.list(query);
   });
 
   // GET /api/assignments/:id - 获取作业详情（需登录）

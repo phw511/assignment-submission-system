@@ -189,7 +189,7 @@ async function main() {
       location.href = '/assignments';
       return true;
     })()`);
-    await waitFor(cdp, `!!document.querySelector('#assignment-search')`);
+    await waitFor(cdp, `!!document.querySelector('#assignment-search') && document.querySelectorAll('#assignment-results article.card').length > 0 && document.querySelectorAll('.stat-card[data-stat]').length > 0`);
     for (const vp of VIEWPORTS) {
       await setViewport(cdp, vp.width, vp.height);
       await sleep(250);

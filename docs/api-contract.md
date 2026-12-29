@@ -1,10 +1,10 @@
 # 作业提交系统 API Contract
 
-> API CONTRACT · v1.1
+> API CONTRACT · v1.3
 > 项目名称：Assignment Submission System
 > 技术栈：Angular 19 + Fastify 5 + TypeScript
-> 接口数量：10 个 REST API　|　Schema 数量：8 份 JSON Schema
-> 文档版本：v1.1　|　文档日期：2026-12-26
+> 接口数量：11 个 REST API　|　Schema 数量：8 份 JSON Schema
+> 文档版本：v1.3　|　文档日期：2026-12-30
 
 ## 目录
 
@@ -24,7 +24,7 @@
 
 本文档定义"作业提交系统"（Assignment Submission System）前后端之间的 API 契约。契约是系统协作的唯一真相来源：前端按契约调用接口，后端按契约实现验证与响应，测试按契约编写断言。任何一方变更接口前，须先修订本文档并同步代码。
 
-本契约满足《Web 应用技术》第四章实践任务要求：至少设计 6 个接口、每个接口包含 Method / URI / 功能说明 / Auth / 参数 / Success 与 Error Response，且至少 2 个接口附 Schema。本系统实际提供 10 个接口与 8 份 JSON Schema，全面覆盖课程要求。
+本契约满足《Web 应用技术》第四章实践任务要求：至少设计 6 个接口、每个接口包含 Method / URI / 功能说明 / Auth / 参数 / Success 与 Error Response，且至少 2 个接口附 Schema。本系统实际提供 11 个接口与 8 份 JSON Schema，全面覆盖课程要求。
 
 ## 1.2 系统简介
 
@@ -42,7 +42,7 @@
 
 | 项目 | 内容 |
 |------|------|
-| 文档版本 | v1.1 |
+| 文档版本 | v1.3 |
 | 基线代码 | assignment-submission-system（2026-12-26） |
 | API 前缀 | /api |
 | 接口总数 | 10 |
@@ -55,6 +55,7 @@
 | v1.0 | 2026-12-23 | 初版：9 个接口、6 份 Schema |
 | v1.1 | 2026-12-26 | 新增 `POST /api/auth/register`（4.10）与 `registerSchema`（5.7）；修正 2.2「除登录、注册外均需 Token」；修正 2.3 所有权口径：修改仅创建者本人，删除所有教师均可、学生不可；3.1 username 补充注册长度约束；状态码矩阵新增「注册」列；7.1/7.2 补充注册相关的 AI 使用与人工 Review 说明 |
 | v1.2 | 2026-12-27 | 补齐 Query Schema：新增 `listAssignmentsQuerySchema`（5.8），`GET /api/assignments` 对 `status` 查询参数做枚举校验（非法值 400 VALIDATION_ERROR），覆盖实践 7「Params / Query / Body Schema」三项要求；状态码矩阵「作业列表」补 400 列 |
+| v1.3 | 2026-12-30 | `GET /api/assignments` 升级为分页 / 排序 / 关键词查询，响应改为 `{ data, total, page, pageSize }`（`listAssignmentsQuerySchema` 扩展 `keyword / sort / page / pageSize`）；新增 `GET /api/dashboard/stats`（4.11）数据概览接口 |
 
 ---
 
@@ -207,7 +208,7 @@ interface ApiError {
 
 # 四、接口详细定义
 
-本章逐一定义 10 个接口的请求与响应契约。每个接口包含：功能说明、认证要求、请求参数（Path / Query / Body）、成功响应（状态码与响应体示例）、错误响应（状态码与触发场景）。
+本章逐一定义 11 个接口的请求与响应契约。每个接口包含：功能说明、认证要求、请求参数（Path / Query / Body）、成功响应（状态码与响应体示例）、错误响应（状态码与触发场景）。
 
 ## 4.1 `POST /api/auth/login` — 用户登录
 
@@ -254,47 +255,56 @@ Content-Type: application/json
 | 400 | VALIDATION_ERROR | username 或 password 缺失 / 为空 / 超长 |
 | 401 | UNAUTHORIZED | 用户名不存在或密码错误（统一提示"用户名或密码错误"，不区分二者） |
 
-## 4.2 `GET /api/assignments` — 获取作业列表
+## 4.2 `GET /api/assignments` — 获取作业列表（v1.3 分页 / 排序 / 关键词）
 
 | 项 | 内容 |
 |----|------|
-| 功能 | 返回当前可见的作业列表，可按状态筛选 |
+| 功能 | 按状态 / 关键词筛选，按指定字段排序并分页返回作业；响应为统一分页结构 `{ data, total, page, pageSize }` |
 | 认证 | 需登录（任意角色） |
 | Schema | listAssignmentsQuerySchema（见 5.8） |
 
 ### 请求 Query 参数
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| status | string | 否 | 按状态筛选：draft \| active \| closed；不传则返回全部 |
+| 参数 | 类型 | 必填 | 默认 | 说明 |
+|------|------|------|------|------|
+| status | string | 否 | — | 按状态筛选：draft \| active \| closed；不传则返回全部 |
+| keyword | string | 否 | — | 标题或描述包含该关键词（≤100 字符，不区分大小写；`% _ \` 按字面量匹配） |
+| sort | string | 否 | created_desc | 排序：created_desc（最新发布）\| created_asc（最早发布）\| deadline_asc（截止最近）\| deadline_desc（截止最远） |
+| page | integer | 否 | 1 | 页码，≥ 1；超出总页数时 `data` 为空数组但 `total` 不变 |
+| pageSize | integer | 否 | 10 | 每页条数，1–50 |
 
 ```
-GET /api/assignments?status=active
+GET /api/assignments?status=active&keyword=Web&sort=deadline_asc&page=1&pageSize=10
 Authorization: Bearer <token>
 ```
 
 ### 成功响应 200
 
 ```
-[
-  {
-    "id": 1,
-    "title": "Web 大作业",
-    "description": "完成作业提交系统",
-    "deadline": "2027-01-15T23:59:00.000Z",
-    "teacher_id": 1,
-    "status": "active",
-    "created_at": "2026-12-23T10:00:00.000Z",
-    "updated_at": "2026-12-23T10:00:00.000Z"
-  }
-]
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Web 大作业",
+      "description": "完成作业提交系统",
+      "deadline": "2027-01-15T23:59:00.000Z",
+      "teacher_id": 1,
+      "status": "active",
+      "created_at": "2026-12-23T10:00:00.000Z",
+      "updated_at": "2026-12-23T10:00:00.000Z"
+    }
+  ],
+  "total": 30,
+  "page": 1,
+  "pageSize": 10
+}
 ```
 
 ### 错误响应
 
 | 状态码 | 错误码 | 触发场景 |
 |--------|--------|----------|
-| 400 | VALIDATION_ERROR | `status` 不在 `draft \| active \| closed` 枚举内，由 Query Schema 在 Handler 前拒绝 |
+| 400 | VALIDATION_ERROR | `status` 不在枚举内、`sort` 不在枚举内、`page < 1`、`pageSize` 不在 1–50、`keyword` 超过 100 字符或出现未声明参数，由 Query Schema 在 Handler 前拒绝 |
 | 401 | UNAUTHORIZED | 缺少 Token 或 Token 无效 |
 
 ## 4.3 `GET /api/assignments/:id` — 获取作业详情
@@ -693,6 +703,48 @@ Content-Type: application/json
 | 403 | FORBIDDEN | role 为 teacher 但 invite_code 缺失或错误（统一提示"教师注册需要正确的邀请码"） |
 | 409 | CONFLICT | username 已被占用（提示"用户名已被占用"） |
 
+## 4.11 `GET /api/dashboard/stats` — 数据概览（v1.3 新增）
+
+| 项 | 内容 |
+|----|------|
+| 功能 | 按当前登录角色返回统计口径：公共的作业 / 提交统计；学生额外返回本人（`mine`）的提交与待办统计 |
+| 认证 | 需登录（任意角色） |
+| Schema | 无请求参数（无 Query / Body） |
+
+```
+GET /api/dashboard/stats
+Authorization: Bearer <token>
+```
+
+### 成功响应 200（教师视角）
+
+```
+{
+  "role": "teacher",
+  "assignments": { "total": 30, "active": 30, "closed": 0, "draft": 0, "dueSoon": 24 },
+  "submissions": { "total": 11, "pending": 5, "graded": 6, "averageGrade": 88 }
+}
+```
+
+### 成功响应 200（学生视角，额外含 `mine`）
+
+```
+{
+  "role": "student",
+  "assignments": { "total": 30, "active": 30, "closed": 0, "draft": 0, "dueSoon": 24 },
+  "submissions": { "total": 11, "pending": 5, "graded": 6, "averageGrade": 88 },
+  "mine": { "submitted": 11, "pending": 5, "graded": 6, "averageGrade": 88, "todo": 19 }
+}
+```
+
+字段口径：`dueSoon` 为进行中且 7 天内截止的作业数；`averageGrade` 为已批改提交的平均分（保留两位小数，无已批改记录时为 `null`）；`mine.submitted` 为学生提交过的作业数（按 assignment 去重），`mine.todo = max(0, assignments.total - mine.submitted)`。
+
+### 错误响应
+
+| 状态码 | 错误码 | 触发场景 |
+|--------|--------|----------|
+| 401 | UNAUTHORIZED | 缺少 Token 或 Token 无效 |
+
 ---
 
 # 五、JSON Schema 定义
@@ -823,23 +875,27 @@ Content-Type: application/json
 }
 ```
 
-## 5.8 作业列表 Query Schema（listAssignmentsQuerySchema，v1.2 新增）
+## 5.8 作业列表 Query Schema（listAssignmentsQuerySchema，v1.2 新增，v1.3 扩展）
 
-用于 `GET /api/assignments` 查询参数验证，补齐实践 7 的 Query Schema 维度。`status` 限定为三种合法枚举；`additionalProperties: false` 配合 Fastify 默认 Ajv `removeAdditional: true`，未知查询参数在验证阶段被剥离，不会传入 Service 层。
+用于 `GET /api/assignments` 查询参数验证，补齐实践 7 的 Query Schema 维度。v1.3 起在 `status` 枚举之外新增 `keyword`（≤100 字符）、`sort`（4 种排序枚举）、`page`（≥1，默认 1）与 `pageSize`（1–50，默认 10）；`additionalProperties: false` 配合 Fastify 默认 Ajv `removeAdditional: true`，未知查询参数在验证阶段被剥离，不会传入 Service 层。
 
 ```json
 {
   "querystring": {
     "type": "object",
     "properties": {
-      "status": { "type": "string", "enum": ["draft", "active", "closed"] }
+      "status": { "type": "string", "enum": ["draft", "active", "closed"] },
+      "keyword": { "type": "string", "maxLength": 100 },
+      "sort": { "type": "string", "enum": ["created_desc", "created_asc", "deadline_asc", "deadline_desc"], "default": "created_desc" },
+      "page": { "type": "integer", "minimum": 1, "default": 1 },
+      "pageSize": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
     },
     "additionalProperties": false
   }
 }
 ```
 
-实测：`GET /api/assignments?status=INVALID_STATUS` → `400 VALIDATION_ERROR`，`details[0].keyword = "enum"`；`GET /api/assignments?status=active` → `200`。
+实测：`GET /api/assignments?status=INVALID_STATUS` → `400 VALIDATION_ERROR`，`details[0].keyword = "enum"`；`page=0` 或 `sort=title_desc` → `400 VALIDATION_ERROR`；`GET /api/assignments?status=active` → `200` + `{ data, total, page: 1, pageSize: 10 }`。
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "url": "http://localhost:4200/assignments",
-  "capturedAt": "2026-12-28T03:30:00.219Z",
+  "capturedAt": "2026-12-29T17:08:33.470Z",
   "mechanism": "AssignmentService.state signal: idle → loading → success | empty | error；模板 @switch 渲染四态，@for … @empty 渲染筛选无结果",
   "steps": [
     {
@@ -16,18 +16,18 @@
     },
     {
       "scenario": "success",
-      "note": "GET /api/assignments 返回 200 + 非空数组",
+      "note": "GET /api/assignments 返回 200 + 分页结构（当前页 10 条）",
       "shownTitle": null,
       "shownDesc": null,
       "ariaRole": null,
       "isErrorAlert": false,
       "hasRetryButton": false,
-      "renderedCards": 28,
-      "countText": "共 28 项作业"
+      "renderedCards": 10,
+      "countText": "共 30 项作业"
     },
     {
       "scenario": "empty",
-      "note": "GET /api/assignments 返回 200 + []",
+      "note": "GET /api/assignments 返回 200 + { data: [], total: 0, page: 1, pageSize: 10 }",
       "shownTitle": "暂无作业",
       "shownDesc": "点击右上角发布第一份作业",
       "ariaRole": "status",
@@ -49,25 +49,25 @@
     },
     {
       "scenario": "error→重试成功",
-      "note": "点击重试按钮，GET /api/assignments 返回 200 + 非空数组",
+      "note": "点击重试按钮，GET /api/assignments 返回 200 + 分页结构",
       "shownTitle": null,
       "shownDesc": null,
       "ariaRole": null,
       "isErrorAlert": false,
       "hasRetryButton": false,
-      "renderedCards": 28,
-      "countText": "共 28 项作业"
+      "renderedCards": 10,
+      "countText": "共 30 项作业"
     },
     {
       "scenario": "success 筛选无结果（@empty）",
-      "note": "关键词「不存在的关键词ZZZ」过滤后为空",
+      "note": "关键词「不存在的关键词ZZZ」服务端检索 total=0，@for … @empty 渲染",
       "shownTitle": "未找到匹配的作业",
       "shownDesc": "试试其他关键词",
       "ariaRole": "status",
       "isErrorAlert": false,
       "hasRetryButton": false,
       "renderedCards": 0,
-      "countText": "筛选出 0 / 28 项结果"
+      "countText": "筛选出 0 项作业"
     }
   ]
 }

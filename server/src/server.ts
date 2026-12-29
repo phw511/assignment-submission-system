@@ -6,6 +6,7 @@ import { setupStaticFrontend, CLIENT_DIST } from './plugins/static.plugin.js';
 import { authRoutes } from './routes/auth.routes.js';
 import { assignmentRoutes } from './routes/assignment.routes.js';
 import { submissionRoutes } from './routes/submission.routes.js';
+import { dashboardRoutes } from './routes/dashboard.routes.js';
 import { repositories } from './repositories/index.js';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -56,6 +57,7 @@ export async function buildApp() {
   await app.register(authRoutes, { prefix: '/api/auth' });
   await app.register(assignmentRoutes, { prefix: '/api' });
   await app.register(submissionRoutes, { prefix: '/api' });
+  await app.register(dashboardRoutes, { prefix: '/api' });
 
   // 健康检查
   app.get('/health', async () => ({ status: 'ok' }));
