@@ -68,9 +68,14 @@ export class AuthService {
     this.router.navigate(['/assignments']);
   }
 
-  logout(): void {
+  /** 仅清除本地会话（不跳转）；供 401 拦截器在令牌失效时调用 */
+  clearSession(): void {
     this._currentUser.set(null);
     localStorage.removeItem('currentUser');
+  }
+
+  logout(): void {
+    this.clearSession();
     this.router.navigate(['/login']);
   }
 

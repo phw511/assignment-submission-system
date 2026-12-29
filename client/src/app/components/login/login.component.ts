@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -17,6 +17,12 @@ import { AuthService } from '../../services/auth.service';
           <h1 id="login-title" style="font-size: 1.4rem; font-weight: 700;">作业提交系统</h1>
           <p class="text-ink-muted text-[0.82rem]" style="margin-top: var(--space-xs);">请登录以继续</p>
         </div>
+
+        @if (sessionExpired) {
+          <div class="info-box" role="status" aria-live="polite" style="margin: 0 0 var(--space-md);">
+            <span aria-hidden="true">&#9203;</span> 登录已过期，请重新登录。
+          </div>
+        }
 
         @if (auth.error()) {
           <div class="error-box" role="alert" aria-live="assertive">
@@ -81,6 +87,8 @@ import { AuthService } from '../../services/auth.service';
 })
 export class LoginComponent {
   auth = inject(AuthService);
+  /** 由 401 拦截器跳转而来时（/login?expired=1）展示「登录已过期」提示 */
+  sessionExpired = inject(ActivatedRoute).snapshot.queryParamMap.has('expired');
   username = signal('');
   password = signal('');
 
