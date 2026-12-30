@@ -25,9 +25,10 @@
 | 类型检查（后端） | `cd server && npx tsc --noEmit` |
 | 构建 shared / server / client | `npm run build:shared` / `npm run build:server` / `npm run build:client` |
 | 生产模式单端口 3000 | `npm start`（构建后启动）或 `npm run serve`（不重新构建） |
-| 后端 inject 测试 | `npm run test:server`（24 项：18 个真实用例 + 6 个 setup/teardown） |
+| 后端测试 | `npm run test:server`（42 项 = 32 个真实用例 + 10 个 setup/teardown；测试自隔离临时库） |
 | 持久化重启验证 | `npm run test:persistence`（bash 脚本） |
 | 仓储 / 映射证据 | `node server/scripts/repository-evidence.mjs`（18/18） |
+| 容器构建与启动 | `docker compose up --build`（或 `docker build -t assignment-submission-system .`） |
 
 ## 目录与分层
 
@@ -66,14 +67,17 @@ docs/                           契约、Review、实践报告与 evidence/ 证�
 
 ## 测试与数据注意
 
-- `server/test/assignment.test.ts` 与 `dashboard.test.ts` 读写 `server/data/assignment.db`。运行前先复制一份库并通过 `DB_FILE` 指向副本，避免污染开发库或改变报告里的实测数据（当前开发库 30 条作业、11 条提交、已批改 6 条、平均分 88.0）：
-  `DB_FILE=%TEMP%\asb-test-copy.db npm test`（PowerShell：`$env:DB_FILE="$env:TEMP\asb-test-copy.db"; npm test`）。
-- `auth.test.ts` 自己使用临时库，不影响开发库。
+- `server/test/` 下 5 个文件（assignment / auth / dashboard / submission / repository）都在 `os.tmpdir()` 自建临时库（`DB_FILE`）和空 JSON 目录（`DATA_DIR`），并行执行互不干扰，**不会改动** `server/data/assignment.db` 开发库；直接 `npm run test:server` 即可，无需手动复制库。
+- 新增测试照此模式：在文件顶部先 `process.env.DB_FILE = ...`、`process.env.DATA_DIR = ...`，再 `await import('../src/server.js')`（仓储是模块级单例，必须在 import 前设好环境变量），teardown 里 `app.close()` → `repositories.close()` → 删除临时目录。
+- `DATA_DIR` 同时控制 JSON 驱动数据目录与 SQLite 首次启动的 JSON 迁移来源；不设时默认 `server/data`。
+- 开发库现状（用于核对报告数据，勿污染）：30 条作业、11 条提交、已批改 6 条、平均分 88.0。
 - 证据脚本（`client/scripts/` 下 8 个：visual / state / filter / pagination / dashboard / network / form-error / delete）需要 4200 与 3000 正在运行且已加载最新代码；各自用独立 CDP 端口。`form-error-evidence.mjs` 与 `delete-evidence.mjs` 会真实写库，非必要不要重跑。
 - 环境变量见 `server/.env.example`（端口、数据库文件、驱动、JWT 密钥、教师注册邀请码）。`.env`、`*.db`、`node_modules`、`dist`、`.angular` 不入库。
 
 ## 提交规范
 
 - 小步提交，信息用 `<type>: <中文摘要>`（`feat:` / `fix:` / `docs:` / `test:` / `refactor:` / `chore:`），例如 `feat: 作业列表服务端分页/排序/关键词检索 + 数据概览统计接口`。
-- 提交前至少跑一遍 `cd server && npx tsc --noEmit` 与后端测试；改了前端则 `npm run build:client`。
+- **正文要有要点列表和一行「验证：… → …」**写明实际跑过的命令与结果，规范见 `CONTRIBUTING.md`。
+- 提交前至少跑一遍 `cd server && npx tsc --noEmit` 与 `npm run test:server`；改了前端则 `npm run build:client`；发版同步更新 `CHANGES.md`。
+- CI（`.github/workflows/ci.yml`）会重复以上步骤，绿灯是合并门槛。
 - 不要提交任何包含真实密码、令牌、邀请码或本地数据库的文件。

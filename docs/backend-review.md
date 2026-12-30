@@ -9,10 +9,10 @@
 | 维度 | PPT 检查点 | 结论 | 主要证据 |
 |------|-----------|------|----------|
 | Contract | Method / URI / Status / Response 是否符合设计 | ✅ 通过 | `docs/api-contract.md` 11 接口全量定义 + 状态码矩阵 |
-| Validation | 非法输入是否在 Handler 前被拒绝 | ✅ 通过 | 8 份 Schema（Params/Query/Body）+ 24 项 inject |
+| Validation | 非法输入是否在 Handler 前被拒绝 | ✅ 通过 | 8 份 Schema（Params/Query/Body）+ 42 项测试（32 个真实用例） |
 | Architecture | 业务在 Service，数据访问在 Repository | ✅ 通过 | 三层目录 + `interfaces.ts` + `mappers/api.model.ts` |
 | Security | 参数化查询、错误隐藏、日志脱敏 | ✅ 通过 | `database.ts`、`error.plugin.ts`、`server.ts` redact + 18/18 证据 |
-| Evidence | 正常与错误路径测试、Network 与日志证据 | ✅ 通过 | 24 项 inject、12/12 持久化、18/18 仓储、8 个浏览器脚本 |
+| Evidence | 正常与错误路径测试、Network 与日志证据 | ✅ 通过 | 42 项测试（32 个真实用例）、12/12 持久化、18/18 仓储、8 个浏览器脚本 |
 
 ---
 
@@ -102,7 +102,7 @@ Route（路由 + Schema + preHandler 认证）
 
 | 证据类型 | 命令 | 结果 | 产物 |
 |----------|------|------|------|
-| inject API 测试 | `cd server && npm test` | **24/24 PASS**（18 个真实用例 + 6 个 setup/teardown；含 Param/Query/Body 非法输入、分页/排序/关键词、数据概览角色口径、401/403/404/409、注册成功与失败） | `server/test/assignment.test.ts`、`server/test/dashboard.test.ts`、`server/test/auth.test.ts` |
+| 后端测试（inject + 仓储） | `cd server && npm test` | **42/42 PASS**（32 个真实用例 + 10 个 setup/teardown；每个测试文件自建临时库与空 DATA_DIR，不碰开发库）：作业 / 注册 / 数据概览 / 提交与评分的 Param/Query/Body 非法输入、分页排序关键词、角色口径、401/403/404/409；`repository.test.ts` 用同一夹具对比 SQLite 与 JSON 两套驱动的分页、排序、`%` `_` 转义、计数、平均分快照一致 | `server/test/assignment.test.ts`、`dashboard.test.ts`、`auth.test.ts`、`submission.test.ts`、`repository.test.ts` |
 | 持久化重启验证 | `npm run test:persistence` | **12/12 PASS**（创建数据 → tsx watch 重启 → `created_at`、评分、反馈完整恢复） | `server/scripts/persistence-test.sh` |
 | 仓储与映射证据 | `node server/scripts/repository-evidence.mjs` | **18/18 PASS**（表结构、外键、唯一约束、字段白名单、SQL 注入拦截） | `docs/evidence/repository-walkthrough.json` |
 | Network 请求证据 | `node client/scripts/network-evidence.mjs` | 真实浏览器采集登录与列表请求五要素，密码/token 已脱敏 | `docs/evidence/practice-01-network.json`、`practice-01-devtools.png`、`docs/practice-01-network.md` |

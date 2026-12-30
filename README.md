@@ -101,6 +101,9 @@ assignment-submission-system/
 | `docs/practice-08-repository.md` | 实践 8：统一 Repository、SQLite、API Model 映射 |
 | `docs/accessibility-review.md` | 第二章：三视口响应式与 WCAG 2.2 走查 |
 | `docs/evidence/` | 各实践的截图与 JSON 证据（均由 `client/scripts/*-evidence.mjs` 用真实浏览器采集） |
+| `CONTRIBUTING.md` | 开发与协作规范：分支、提交格式（含「验证」行）、检查清单、评审要求 |
+| `CHANGES.md` | 版本变更记录（v1.0.0 → 未发布），按新增 / 修复 / 变更 / 验证归类 |
+| `AGENT.md` | 给 AI 编码代理的项目约定：命令、分层、硬规则、测试隔离与证据脚本注意事项 |
 
 ## 技术栈
 
@@ -147,6 +150,22 @@ npm start     # 等价于 npm run build + 启动后端
 
 构建产物 `client/dist/client/browser` 由 Fastify 经 `@fastify/static` 一并托管：`/api/*`、`/health` 保持 JSON（未匹配的接口返回 JSON 404），其余路径回退到 `index.html` 交给 Angular Router，所以刷新 `/assignments/12` 这类深层路由不会 404。已构建过、只想重启服务时用 `npm run serve`。
 
+### 容器化运行
+
+```bash
+docker compose up --build        # 构建镜像并启动，浏览器访问 http://localhost:3000
+# 或
+docker build -t assignment-submission-system .
+docker run -d -p 3000:3000 -v asb-data:/app/server/data \
+  -e JWT_SECRET=change-me -e TEACHER_INVITE_CODE=TEACHER-2026 assignment-submission-system
+```
+
+镜像基于 `node:24-bookworm-slim`，单阶段完成 `npm ci` → `npm run build` → `node server/dist/index.js`；SQLite 数据目录 `/app/server/data` 以卷挂载持久化。`JWT_SECRET` 与 `TEACHER_INVITE_CODE` 请在生产部署时替换为强随机值。
+
+### 持续集成
+
+`.github/workflows/ci.yml` 在每次推送到 `master` 与 Pull Request 时执行：`npm ci` → 后端 `tsc --noEmit` → `npm run test:server`（42 项，测试自隔离临时库）→ `npm run build`（shared / server / client）。本地复现同样三步命令即可。
+
 ### 环境变量
 
 复制 `server/.env.example` 为 `server/.env` 后按需修改；后端启动时（`src/index.ts`）会用 `process.loadEnvFile` 读取该文件，修改后重启进程生效（开发模式 `tsx watch` 会自动重启）。
@@ -185,8 +204,8 @@ npm start     # 等价于 npm run build + 启动后端
 | 实践 3 | 关键词过滤 + 结果计数 + 无结果提示 | ✅ 输入防抖 250ms → 服务端 `keyword` 检索 → `@for … @empty`，流程说明见 `docs/practice-03-filter.md` |
 | 实践 4 | 异步加载 + 四种 UI 状态 | ✅ loading/error/success/empty 四态 + 三态截图与证据链，见 `docs/practice-04-states.md` |
 | 实践 5 | Component + Signal 拆分 | ✅ 9 个独立组件（含 AssignmentCard 与 Dashboard），说明见 `docs/practice-05-06-form.md` |
-| 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 5 个 Service + 表单分状态错误处理，列表空状态用 `@for … @empty`，证据见 `docs/practice-05-06-form.md` |
-| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 11 个接口 + 8 份 Schema（Params/Query/Body）+ 18 个 inject 用例（`node --test` 共 24 项，含 6 项 setup/teardown） |
+| 实践 6 | Router + Service + Form（201/400/409） | ✅ 路由 + 4 个 Service + 表单分状态错误处理，列表空状态用 `@for … @empty`，证据见 `docs/practice-05-06-form.md` |
+| 实践 7 | Fastify REST API + Schema + inject 测试 | ✅ 11 个接口 + 8 份 Schema（Params/Query/Body）+ 32 个真实用例（`node --test` 共 42 项，含 10 项 setup/teardown；inject 与仓储双驱动测试各自使用临时库） |
 | 实践 8 | 统一 Repository + SQLite + 前后端集成 | ✅ 接口隔离 + SQLite 适配器 + Map to API Model，见 `docs/practice-08-repository.md` |
 | 扩展 | 自助注册（角色选择 + 邀请码 + 400/409/403 分状态提示） | ✅ `/register` + 6 个 inject 用例，证据见 `docs/evidence/register-error-403.png` |
 
@@ -219,12 +238,13 @@ Request → Route（Schema 验证 + Auth 插件）
 ## 运行测试
 
 ```bash
-# 后端 inject 测试（node --test 共 24 项 = 18 个真实用例 + 6 个 setup/teardown；满足实践 7 要求：1 成功 + 2 失败场景）
-# 提示：assignment.test.ts / dashboard.test.ts 会写入当前 DB_FILE，建议先指向一份开发库副本再跑，避免污染 server/data/assignment.db
+# 后端测试（node --test 共 42 项 = 32 个真实用例 + 10 个 setup/teardown）
+# 直接跑即可：每个测试文件都在系统临时目录自建 SQLite 库（DB_FILE）与空 JSON 目录（DATA_DIR），
+# 相互隔离、并行安全，不会改动或污染开发库 server/data/assignment.db
 cd server
 npm test
 
-# 测试覆盖（18 个真实用例）：
+# 测试覆盖（32 个真实用例）：
 # 作业接口（server/test/assignment.test.ts）：
 # ✅ 教师登录后创建作业 → 201
 # ❌ 未登录创建作业 → 401 UNAUTHORIZED
@@ -241,13 +261,32 @@ npm test
 # ✅ 学生视角：额外返回 mine（submitted + todo = total）
 # ❌ 未登录 → 401 UNAUTHORIZED
 #
-# 注册接口（server/test/auth.test.ts，使用 DB_FILE 指向临时库，不污染开发数据）：
+# 注册接口（server/test/auth.test.ts）：
 # ✅ 学生注册 → 201 + token，响应不含 password_hash
 # ✅ 新注册账号可直接登录
 # ✅ 教师凭正确邀请码注册 → 201
 # ❌ 重复用户名 → 409 CONFLICT
 # ❌ 教师邀请码错误 → 403 FORBIDDEN
 # ❌ 密码过短 → 400 VALIDATION_ERROR
+#
+# 提交与评分接口（server/test/submission.test.ts）：
+# ✅ 学生提交作业 → 201（pending、未评分）
+# ❌ 同一学生重复提交 → 409 CONFLICT
+# ❌ 教师提交作业 → 403 FORBIDDEN
+# ❌ 提交到不存在的作业 → 404 NOT_FOUND
+# ❌ 作业已截止后提交 → 409 CONFLICT
+# ❌ 提交内容为空 → 400 VALIDATION_ERROR
+# ❌ 未登录提交 → 401 UNAUTHORIZED
+# ✅ 提交列表：学生只能看到自己的、教师看到全部
+# ❌ 查询不存在作业的提交列表 → 404 NOT_FOUND
+# ❌ 学生调用评分 → 403 FORBIDDEN
+# ✅ 教师评分 → 200（graded + 评语 + graded_at）
+# ❌ 评分越界（150）→ 400 VALIDATION_ERROR
+# ❌ 给不存在的提交评分 → 404 NOT_FOUND
+#
+# 仓储双驱动一致性（server/test/repository.test.ts）：
+# ✅ SQLite 驱动：分页不重复 / 排序 / 关键词 % _ 转义 / 状态筛选 / 作业计数 / 提交统计与平均分舍入
+# ✅ JSON 驱动：同一夹具快照与 SQLite 完全一致（deepEqual）
 
 # 持久化重启验证（创建数据 → tsx watch 重启 → 恢复校验）
 # 脚本是 bash（Git Bash / WSL 中运行）；Windows 的 cmd / PowerShell 直接跑 npm run test:persistence 会找不到 bash
