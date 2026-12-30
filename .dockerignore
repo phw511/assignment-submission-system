@@ -1,0 +1,20 @@
+# 依赖与构建产物（镜像内重新安装与构建）
+node_modules
+*/node_modules
+dist
+*/dist
+.angular
+client/dist
+
+# 版本控制与本地环境
+.git
+.gitignore
+.env
+**/.env
+*.db
+*.db-journal
+*.log
+
+# 本地数据与文档证据（运行时由卷或重新生成）
+server/data
+docs/evidence

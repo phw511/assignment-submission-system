@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: assignment-submission-system:local
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      # 生产部署请替换为强随机值
+      JWT_SECRET: dev-secret-change-in-production-2026
+      TEACHER_INVITE_CODE: TEACHER-2026
+      CORS_ORIGIN: http://localhost:3000
+    volumes:
+      - asb-data:/app/server/data
+
+volumes:
+  asb-data:
