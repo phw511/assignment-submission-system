@@ -1,11 +1,23 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildApp } from '../src/server.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /**
  * Fastify inject 测试 - 不启动真实服务器即可测试路由
  * 满足课程要求：至少 1 个成功场景 + 2 个失败场景
+ *
+ * 数据隔离：DB_FILE 指向临时库、DATA_DIR 指向空临时目录（不从 server/data/*.json 迁移），
+ * 每个用例文件各自一本临时库，并行执行不争抢 SQLite 文件，也不污染开发库。
  */
+const tempDir = mkdtempSync(join(tmpdir(), 'assignment-test-'));
+process.env.DB_FILE = join(tempDir, 'test.db');
+process.env.DATA_DIR = join(tempDir, 'json-data');
+delete process.env.DB_DRIVER;
+
+const { buildApp } = await import('../src/server.js');
+const { repositories } = await import('../src/repositories/index.js');
 
 describe('Assignment API - inject 测试', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
@@ -206,5 +218,7 @@ describe('Assignment API - inject 测试', () => {
 
   it('teardown', async () => {
     await app.close();
+    repositories.close();
+    rmSync(tempDir, { recursive: true, force: true });
   });
 });

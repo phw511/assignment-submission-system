@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -12,11 +12,14 @@ import { fileURLToPath } from 'node:url';
  * - 采用同步 I/O，开发环境小数据量下足够，且能保证数据即时落盘
  * - 生产环境应替换为 SQLite/PostgreSQL（实践 8）
  * - tsx watch 只监控源码依赖链，data/*.json 不会触发重启循环
+ * - 目录可用 DATA_DIR 环境变量覆盖（测试 / CI 用临时目录隔离，避免污染开发数据）
  */
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // src/utils/ → src/ → server/
-const DATA_DIR = join(__dirname, '../../data');
+const DATA_DIR = process.env.DATA_DIR
+  ? resolve(process.env.DATA_DIR)
+  : join(__dirname, '../../data');
 
 let dirReady = false;
 function ensureDir(): void {

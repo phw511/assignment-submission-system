@@ -1,11 +1,22 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildApp } from '../src/server.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /**
  * 数据概览接口（GET /api/dashboard/stats）inject 测试
  * 覆盖：教师视角、学生视角、未登录 401
+ *
+ * 数据隔离：同 assignment.test.ts，使用独立临时库与空 DATA_DIR。
  */
+const tempDir = mkdtempSync(join(tmpdir(), 'dashboard-test-'));
+process.env.DB_FILE = join(tempDir, 'test.db');
+process.env.DATA_DIR = join(tempDir, 'json-data');
+delete process.env.DB_DRIVER;
+
+const { buildApp } = await import('../src/server.js');
+const { repositories } = await import('../src/repositories/index.js');
 describe('Dashboard API - inject 测试', () => {
   let app: Awaited<ReturnType<typeof buildApp>>;
 
@@ -64,5 +75,7 @@ describe('Dashboard API - inject 测试', () => {
 
   it('teardown', async () => {
     await app.close();
+    repositories.close();
+    rmSync(tempDir, { recursive: true, force: true });
   });
 });

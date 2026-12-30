@@ -14,6 +14,7 @@ import { join } from 'node:path';
  */
 const tempDir = mkdtempSync(join(tmpdir(), 'assignment-auth-test-'));
 process.env.DB_FILE = join(tempDir, 'test.db');
+process.env.DATA_DIR = join(tempDir, 'json-data');
 delete process.env.DB_DRIVER;
 process.env.TEACHER_INVITE_CODE = 'INVITE-TEST';
 
